@@ -156,3 +156,32 @@ export function formatCurrency(amount: number, currencyCode: string = 'USD'): st
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+export function calculateDynamicFeatureQuantity(
+  feature: import("@/types/pricing").Feature,
+  userCount: number,
+  monthlyCost: number = 0
+): number {
+  if (!feature.isDynamic || !feature.dynamicFormula) {
+    return feature.quantity;
+  }
+
+  try {
+    // Simple formula evaluation for users and cost variables
+    let formula = feature.dynamicFormula;
+    
+    // Replace variables with actual values
+    formula = formula.replace(/users/g, userCount.toString());
+    formula = formula.replace(/cost/g, monthlyCost.toString());
+    
+    // Evaluate basic mathematical expressions
+    // This is a simplified evaluator for expressions like "users * 0.05 + 2"
+    const result = Function(`"use strict"; return (${formula})`)();
+    
+    // Return as integer, ensuring minimum of 1
+    return Math.max(1, Math.floor(result));
+  } catch (error) {
+    console.error('Error calculating dynamic feature quantity:', error);
+    return Math.max(1, feature.quantity);
+  }
+}

@@ -28,6 +28,8 @@ export interface Feature {
   unit: string;
   period: 'month' | 'year' | 'one-time' | 'none';
   notes?: string;
+  isDynamic?: boolean;
+  dynamicFormula?: string;
 }
 
 export interface ComplexityFactor {
