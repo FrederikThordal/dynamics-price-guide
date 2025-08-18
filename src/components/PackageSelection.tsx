@@ -62,16 +62,22 @@ export function PackageSelection({
             Select Your Solution Package
           </h2>
           <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {packages.map((pkg) => (
-              <PackageCard
-               key={pkg.id}
-               package={pkg}
-               packages={packages}
-               isSelected={selectedPackage === pkg.id}
-               onSelect={onPackageSelect}
-                showPricing={false}
-              />
-            ))}
+            {[...packages]
+              .sort((a, b) => {
+                // Order: Basic, Premium, Enterprise
+                const order = ['Basic', 'Premium', 'Enterprise'];
+                return order.indexOf(a.name) - order.indexOf(b.name);
+              })
+              .map((pkg) => (
+                <PackageCard
+                  key={pkg.id}
+                  package={pkg}
+                  packages={packages}
+                  isSelected={selectedPackage === pkg.id}
+                  onSelect={onPackageSelect}
+                  showPricing={false}
+                />
+              ))}
           </div>
         </section>
 
