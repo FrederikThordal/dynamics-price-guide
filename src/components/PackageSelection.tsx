@@ -76,6 +76,8 @@ export function PackageSelection({
                   isSelected={selectedPackage === pkg.id}
                   onSelect={onPackageSelect}
                   showPricing={false}
+                  userCount={assessment.userCount}
+                  monthlyCost={0} // We don't have pricing calculated yet at this stage
                 />
               ))}
           </div>

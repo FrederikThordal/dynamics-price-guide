@@ -4,19 +4,24 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Check, X } from "lucide-react";
+import { calculateDynamicFeatureQuantity } from "@/utils/pricingCalculator";
 interface PackageCardProps {
   packages: Package[];
   package: Package;
   isSelected: boolean;
   onSelect: (packageId: string) => void;
   showPricing?: boolean;
+  userCount?: number;
+  monthlyCost?: number;
 }
 export function PackageCard({
   packages,
   package: pkg,
   isSelected,
   onSelect,
-  showPricing = false
+  showPricing = false,
+  userCount = 0,
+  monthlyCost = 0
 }: PackageCardProps) {
   const premiumPackage = packages.find(p => p.recommended);
   const getButtonVariant = () => {
@@ -40,14 +45,22 @@ export function PackageCard({
           What's included:
         </h4>
         <ul className="space-y-2">
-          {pkg.features.map(feature => <li key={feature.id} className="flex items-start gap-3">
-              <Check className="h-4 w-4 text-recommended flex-shrink-0 mt-0.5" />
-              <span className="text-sm text-foreground">
-                <span className="font-medium">{feature.quantity} {feature.unit}</span>
-                {feature.period !== 'none' && <span className="text-muted-foreground">/{feature.period}</span>}
-                <span className="block text-muted-foreground">{feature.name}</span>
-              </span>
-            </li>)}
+          {pkg.features.map(feature => {
+            const displayQuantity = calculateDynamicFeatureQuantity(feature, userCount, monthlyCost);
+            return (
+              <li key={feature.id} className="flex items-start gap-3">
+                <Check className="h-4 w-4 text-recommended flex-shrink-0 mt-0.5" />
+                <span className="text-sm text-foreground">
+                  <span className="font-medium">{displayQuantity} {feature.unit}</span>
+                  {feature.period !== 'none' && <span className="text-muted-foreground">/{feature.period}</span>}
+                  <span className="block text-muted-foreground">{feature.name}</span>
+                  {feature.isDynamic && feature.notes && (
+                    <span className="block text-xs text-muted-foreground italic mt-1">{feature.notes}</span>
+                  )}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       </div>
 

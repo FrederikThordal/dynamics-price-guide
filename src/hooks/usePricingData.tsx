@@ -39,7 +39,9 @@ export const usePricingData = () => {
       quantity: f.quantity,
       unit: f.unit,
       period: f.period as 'month' | 'year' | 'one-time' | 'none',
-      notes: f.notes
+      notes: f.notes,
+      isDynamic: f.is_dynamic || false,
+      dynamicFormula: f.dynamic_formula
     })) || [],
     tiers: pkg.tiers?.map((t: any) => ({
       id: t.id || `${pkg.id}-${t.sort_order}`,
