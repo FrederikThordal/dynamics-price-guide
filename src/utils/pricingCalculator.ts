@@ -33,18 +33,25 @@ export function calculateBillableUsers(userCount: number, packageTiers?: Package
   }
 
   // Fallback to original tiered logic
-  if (userCount <= 1000) {
-    // Tier 1: ≤1,000 → steps of 100
-    const stepSize = 100;
+  if (userCount <= 100) {
+    // 0–100 → steps of 10
+    const stepSize = 10;
+    let billableUsers = Math.ceil(userCount / stepSize) * stepSize;
+    // Ensure minimum step when userCount > 0
+    if (userCount > 0 && billableUsers === 0) billableUsers = stepSize;
+    return { billableUsers, tier: 'tier1', stepSize, pricePerStep: 0 };
+  } else if (userCount <= 1000) {
+    // 101–1,000 → steps of 50
+    const stepSize = 50;
     const billableUsers = Math.ceil(userCount / stepSize) * stepSize;
-    return { billableUsers, tier: 'tier1', stepSize, pricePerStep: 0 }; // Legacy - pricePerStep needs to be set by caller
+    return { billableUsers, tier: 'tier1', stepSize, pricePerStep: 0 };
   } else if (userCount <= 10000) {
-    // Tier 2: 1,001–10,000 → steps of 500
-    const stepSize = 500;
+    // 1,001–10,000 → steps of 100
+    const stepSize = 100;
     const billableUsers = Math.ceil(userCount / stepSize) * stepSize;
     return { billableUsers, tier: 'tier2', stepSize, pricePerStep: 0 };
   } else {
-    // Tier 3: 10,001+ → steps of 10,000
+    // 10,001+ → steps of 10,000
     const stepSize = 10000;
     const billableUsers = Math.ceil(userCount / stepSize) * stepSize;
     return { billableUsers, tier: 'tier3', stepSize, pricePerStep: 0 };
@@ -64,13 +71,13 @@ export function calculateBasePrice(
   if (pricePerStep > 0) {
     basePrice = (billableUsers / stepSize) * pricePerStep;
   } else {
-    // Fallback to old package pricing structure
+    // Fallback to old package pricing structure (derive per-user price from legacy step prices)
     if (tier === 'tier1') {
-      basePrice = (billableUsers / stepSize) * pkg.pricePer100;
+      basePrice = billableUsers * (pkg.pricePer100 / 100);
     } else if (tier === 'tier2') {
-      basePrice = (billableUsers / stepSize) * pkg.pricePer500;
+      basePrice = billableUsers * (pkg.pricePer500 / 500);
     } else {
-      basePrice = (billableUsers / stepSize) * pkg.pricePer10k;
+      basePrice = billableUsers * (pkg.pricePer10k / 10000);
     }
   }
   
