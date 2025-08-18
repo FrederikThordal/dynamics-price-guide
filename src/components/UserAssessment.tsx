@@ -6,14 +6,14 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Users, Globe, ArrowRight } from "lucide-react";
-import { supportedCurrencies } from "@/data/seedData";
 import { Currency, UserAssessment as UserAssessmentType } from "@/types/pricing";
 
 interface UserAssessmentProps {
+  supportedCurrencies: Currency[];
   onComplete: (assessment: UserAssessmentType) => void;
 }
 
-export function UserAssessment({ onComplete }: UserAssessmentProps) {
+export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessmentProps) {
   const [userCount, setUserCount] = useState(1000);
   const [selectedCurrency, setSelectedCurrency] = useState<Currency>(supportedCurrencies[0]);
 

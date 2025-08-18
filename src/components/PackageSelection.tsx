@@ -3,11 +3,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PackageCard } from "./PackageCard";
-import { seedPackages } from "@/data/seedData";
+import { Package } from "@/types/pricing";
 import { Zap, ArrowRight, ArrowLeft } from "lucide-react";
 import { UserAssessment } from "@/types/pricing";
 
 interface PackageSelectionProps {
+  packages: Package[];
   assessment: UserAssessment;
   complexityScores: Record<string, number>;
   selectedPackage: string;
@@ -17,7 +18,8 @@ interface PackageSelectionProps {
 }
 
 export function PackageSelection({ 
-  assessment, 
+  packages,
+  assessment,
   complexityScores, 
   selectedPackage, 
   onPackageSelect, 
@@ -60,12 +62,13 @@ export function PackageSelection({
             Select Your Solution Package
           </h2>
           <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {seedPackages.map((pkg) => (
+            {packages.map((pkg) => (
               <PackageCard
-                key={pkg.id}
-                package={pkg}
-                isSelected={selectedPackage === pkg.id}
-                onSelect={onPackageSelect}
+               key={pkg.id}
+               package={pkg}
+               packages={packages}
+               isSelected={selectedPackage === pkg.id}
+               onSelect={onPackageSelect}
                 showPricing={false}
               />
             ))}
@@ -79,7 +82,7 @@ export function PackageSelection({
               <CardHeader>
                 <CardTitle className="text-lg">Ready to See Your Pricing?</CardTitle>
                 <CardDescription>
-                  You've selected the {seedPackages.find(p => p.id === selectedPackage)?.name} package
+                  You've selected the {packages.find(p => p.id === selectedPackage)?.name} package
                 </CardDescription>
               </CardHeader>
               <CardContent>

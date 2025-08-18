@@ -1,5 +1,4 @@
 import { Package, ComplexityFactor, PricingCalculation, Settings } from "@/types/pricing";
-import { supportedCurrencies } from "@/data/seedData";
 
 export function calculateBillableUsers(userCount: number): { 
   billableUsers: number; 
@@ -46,16 +45,9 @@ export function calculateBasePrice(
 
 export function calculateComplexityScore(
   factors: ComplexityFactor[],
-  userScores: Record<string, number>
-): { score: number; impact: number; settings: Settings } {
-  const settings: Settings = {
-    currency: supportedCurrencies[0], // USD
-    yearlyDiscount: 10,
-    minComplexityImpact: 0,
-    maxComplexityImpact: 50,
-    companyName: "Dynamics Solutions",
-    pdfFooter: "© 2024 Dynamics Solutions. All rights reserved."
-  };
+  userScores: Record<string, number>,
+  settings: Settings
+): { score: number; impact: number } {
 
   // Calculate weighted score
   let totalWeightedScore = 0;
@@ -74,19 +66,20 @@ export function calculateComplexityScore(
   const impact = settings.minComplexityImpact + 
     ratio * (settings.maxComplexityImpact - settings.minComplexityImpact);
   
-  return { score: ratio * 100, impact, settings };
+  return { score: ratio * 100, impact };
 }
 
 export function calculateFinalPricing(
   userCount: number,
   pkg: Package,
   complexityScores: Record<string, number>,
-  complexityFactors: ComplexityFactor[]
+  complexityFactors: ComplexityFactor[],
+  settings: Settings
 ): PricingCalculation {
   const { billableUsers, tier, stepSize } = calculateBillableUsers(userCount);
   const basePrice = calculateBasePrice(billableUsers, tier, stepSize, pkg);
-  const { score: complexityScore, impact: complexityImpact, settings } = 
-    calculateComplexityScore(complexityFactors, complexityScores);
+  const { score: complexityScore, impact: complexityImpact } = 
+    calculateComplexityScore(complexityFactors, complexityScores, settings);
   
   const finalMonthlyPrice = basePrice * (1 + complexityImpact / 100);
   const finalYearlyPrice = finalMonthlyPrice * 12 * (1 - settings.yearlyDiscount / 100);

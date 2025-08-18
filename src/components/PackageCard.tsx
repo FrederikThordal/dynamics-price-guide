@@ -3,17 +3,17 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check, X } from "lucide-react";
-import { seedPackages } from "@/data/seedData";
 
 interface PackageCardProps {
+  packages: Package[];
   package: Package;
   isSelected: boolean;
   onSelect: (packageId: string) => void;
   showPricing?: boolean;
 }
 
-export function PackageCard({ package: pkg, isSelected, onSelect, showPricing = false }: PackageCardProps) {
-  const premiumPackage = seedPackages.find(p => p.recommended);
+export function PackageCard({ packages, package: pkg, isSelected, onSelect, showPricing = false }: PackageCardProps) {
+  const premiumPackage = packages.find(p => p.recommended);
   
   const getButtonVariant = () => {
     if (pkg.recommended && isSelected) return "recommended";

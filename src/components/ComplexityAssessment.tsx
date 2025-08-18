@@ -5,10 +5,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Calculator, ArrowRight, ArrowLeft } from "lucide-react";
-import { seedComplexityFactors } from "@/data/seedData";
-import { UserAssessment } from "@/types/pricing";
+import { UserAssessment, ComplexityFactor } from "@/types/pricing";
 
 interface ComplexityAssessmentProps {
+  complexityFactors: ComplexityFactor[];
   assessment: UserAssessment;
   complexityScores: Record<string, number>;
   onScoreChange: (factorId: string, score: number) => void;
@@ -17,6 +17,7 @@ interface ComplexityAssessmentProps {
 }
 
 export function ComplexityAssessment({ 
+  complexityFactors,
   assessment, 
   complexityScores, 
   onScoreChange, 
@@ -24,7 +25,7 @@ export function ComplexityAssessment({
   onBack 
 }: ComplexityAssessmentProps) {
   const completedFactors = Object.keys(complexityScores).length;
-  const totalFactors = seedComplexityFactors.length;
+  const totalFactors = complexityFactors.length;
   const canContinue = completedFactors >= Math.ceil(totalFactors / 2); // At least half completed
 
   return (
@@ -70,7 +71,7 @@ export function ComplexityAssessment({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-8">
-            {seedComplexityFactors.map((factor) => (
+            {complexityFactors.map((factor) => (
               <div key={factor.id} className="space-y-4">
                 <div>
                   <h4 className="font-medium text-lg">{factor.name}</h4>

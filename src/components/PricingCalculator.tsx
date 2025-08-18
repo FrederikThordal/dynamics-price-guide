@@ -2,8 +2,8 @@ import { useState, useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { seedPackages, seedComplexityFactors } from "@/data/seedData";
 import { calculateFinalPricing, formatCurrency } from "@/utils/pricingCalculator";
+import { usePricingData } from "@/hooks/usePricingData";
 import { UserAssessment } from "./UserAssessment";
 import { ComplexityAssessment } from "./ComplexityAssessment";
 import { PackageSelection } from "./PackageSelection";
@@ -11,6 +11,7 @@ import { Download, Share2, ArrowLeft } from "lucide-react";
 import { UserAssessment as UserAssessmentType } from "@/types/pricing";
 
 export function PricingCalculator() {
+  const { packages, complexityFactors, settings, supportedCurrencies, isLoading } = usePricingData();
   const [assessment, setAssessment] = useState<UserAssessmentType | null>(null);
   const [complexityScores, setComplexityScores] = useState<Record<string, number>>({});
   const [complexityCompleted, setComplexityCompleted] = useState(false);
@@ -18,11 +19,11 @@ export function PricingCalculator() {
   const [selectedPackage, setSelectedPackage] = useState('');
   const [showYearly, setShowYearly] = useState(false);
 
-  const selectedPkg = seedPackages.find(pkg => pkg.id === selectedPackage);
+  const selectedPkg = packages.find(pkg => pkg.id === selectedPackage);
   
   const calculation = useMemo(() => 
-    assessment && selectedPkg ? calculateFinalPricing(assessment.userCount, selectedPkg, complexityScores, seedComplexityFactors) : null,
-    [assessment, selectedPkg, complexityScores]
+    assessment && selectedPkg && settings ? calculateFinalPricing(assessment.userCount, selectedPkg, complexityScores, complexityFactors, settings) : null,
+    [assessment, selectedPkg, complexityScores, complexityFactors, settings]
   );
 
   const handleComplexityScore = (factorId: string, score: number) => {
@@ -57,9 +58,21 @@ export function PricingCalculator() {
     return assessment ? formatCurrency(amount, assessment.currency.code) : formatCurrency(amount);
   };
 
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-hero flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading pricing data...</p>
+        </div>
+      </div>
+    );
+  }
+
   // Show user assessment if not completed
   if (!assessment) {
-    return <UserAssessment onComplete={setAssessment} />;
+    return <UserAssessment onComplete={setAssessment} supportedCurrencies={supportedCurrencies} />;
   }
 
   // Show complexity assessment if not completed
@@ -67,6 +80,7 @@ export function PricingCalculator() {
     return (
       <ComplexityAssessment
         assessment={assessment}
+        complexityFactors={complexityFactors}
         complexityScores={complexityScores}
         onScoreChange={handleComplexityScore}
         onComplete={handleComplexityComplete}
@@ -79,6 +93,7 @@ export function PricingCalculator() {
   if (!packageSelected) {
     return (
       <PackageSelection
+        packages={packages}
         assessment={assessment}
         complexityScores={complexityScores}
         selectedPackage={selectedPackage}
@@ -150,9 +165,9 @@ export function PricingCalculator() {
                     <div>
                       <h4 className="font-medium text-muted-foreground mb-3">⚠ Not Included (Available in Premium+)</h4>
                       <ul className="space-y-2">
-                        {(() => {
-                          const premiumPackage = seedPackages.find(p => p.recommended);
-                          const enterprisePackage = seedPackages.find(p => p.name.toLowerCase() === 'enterprise');
+                       {(() => {
+                          const premiumPackage = packages.find(p => p.recommended);
+                          const enterprisePackage = packages.find(p => p.name.toLowerCase() === 'enterprise');
                           const allHigherFeatures = [...(premiumPackage?.features || []), ...(enterprisePackage?.features || [])];
                           const currentFeatureNames = selectedPkg.features.map(f => f.name);
                           const excludedFeatures = allHigherFeatures.filter(f => !currentFeatureNames.includes(f.name));
@@ -171,9 +186,9 @@ export function PricingCalculator() {
                           ));
                         })()}
                       </ul>
-                      {(() => {
-                        const premiumPackage = seedPackages.find(p => p.recommended);
-                        const enterprisePackage = seedPackages.find(p => p.name.toLowerCase() === 'enterprise');
+                       {(() => {
+                        const premiumPackage = packages.find(p => p.recommended);
+                        const enterprisePackage = packages.find(p => p.name.toLowerCase() === 'enterprise');
                         const allHigherFeatures = [...(premiumPackage?.features || []), ...(enterprisePackage?.features || [])];
                         const currentFeatureNames = selectedPkg.features.map(f => f.name);
                         const excludedFeatures = allHigherFeatures.filter(f => !currentFeatureNames.includes(f.name));
