@@ -2,6 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Package, ComplexityFactor, Settings, Currency } from "@/types/pricing";
 
+interface ExchangeRate {
+  fromCurrency: string;
+  toCurrency: string;
+  rate: number;
+}
+
 export const usePricingData = () => {
   const { data: packages = [], isLoading: packagesLoading } = useQuery({
     queryKey: ['packages'],
@@ -126,19 +132,48 @@ export const usePricingData = () => {
     }
   });
 
+  const { data: exchangeRates = [] } = useQuery({
+    queryKey: ['exchange-rates'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('exchange_rates')
+        .select('*');
+      
+      if (error) throw error;
+      
+      return data.map(rate => ({
+        fromCurrency: rate.from_currency,
+        toCurrency: rate.to_currency,
+        rate: parseFloat(rate.rate.toString())
+      })) as ExchangeRate[];
+    }
+  });
+
   const supportedCurrencies: Currency[] = [
+    { code: 'DKK', symbol: 'kr', name: 'Danish Kroner' },
     { code: 'USD', symbol: '$', name: 'US Dollar' },
     { code: 'GBP', symbol: '£', name: 'British Pound' },
-    { code: 'DKK', symbol: 'kr', name: 'Danish Kroner' },
     { code: 'SEK', symbol: 'kr', name: 'Swedish Kroner' },
     { code: 'NOK', symbol: 'kr', name: 'Norwegian Kroner' }
   ];
+
+  const convertCurrency = (amountInDKK: number, toCurrency: string): number => {
+    if (toCurrency === 'DKK') return amountInDKK;
+    
+    const rate = exchangeRates.find(r => 
+      r.fromCurrency === 'DKK' && r.toCurrency === toCurrency
+    );
+    
+    return rate ? Math.round(amountInDKK * rate.rate) : amountInDKK;
+  };
 
   return {
     packages,
     complexityFactors,
     settings,
     supportedCurrencies,
+    exchangeRates,
+    convertCurrency,
     isLoading: packagesLoading || factorsLoading || settingsLoading
   };
 };

@@ -11,7 +11,7 @@ import { Download, Share2, ArrowLeft } from "lucide-react";
 import { UserAssessment as UserAssessmentType } from "@/types/pricing";
 
 export function PricingCalculator() {
-  const { packages, complexityFactors, settings, supportedCurrencies, isLoading } = usePricingData();
+  const { packages, complexityFactors, settings, supportedCurrencies, convertCurrency, isLoading } = usePricingData();
   const [assessment, setAssessment] = useState<UserAssessmentType | null>(null);
   const [complexityScores, setComplexityScores] = useState<Record<string, number>>({});
   const [complexityCompleted, setComplexityCompleted] = useState(false);
@@ -22,8 +22,16 @@ export function PricingCalculator() {
   const selectedPkg = packages.find(pkg => pkg.id === selectedPackage);
   
   const calculation = useMemo(() => 
-    assessment && selectedPkg && settings ? calculateFinalPricing(assessment.userCount, selectedPkg, complexityScores, complexityFactors, settings) : null,
-    [assessment, selectedPkg, complexityScores, complexityFactors, settings]
+    assessment && selectedPkg && settings ? calculateFinalPricing(
+      assessment.userCount, 
+      selectedPkg, 
+      complexityScores, 
+      complexityFactors, 
+      settings,
+      convertCurrency,
+      assessment.currency.code
+    ) : null,
+    [assessment, selectedPkg, complexityScores, complexityFactors, settings, convertCurrency]
   );
 
   const handleComplexityScore = (factorId: string, score: number) => {

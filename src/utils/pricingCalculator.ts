@@ -109,15 +109,23 @@ export function calculateFinalPricing(
   pkg: Package,
   complexityScores: Record<string, number>,
   complexityFactors: ComplexityFactor[],
-  settings: Settings
+  settings: Settings,
+  convertCurrency?: (amount: number, toCurrency: string) => number,
+  selectedCurrency?: string
 ): PricingCalculation {
   const { billableUsers, tier, stepSize, pricePerStep } = calculateBillableUsers(userCount, pkg.tiers);
   const basePrice = calculateBasePrice(billableUsers, tier, stepSize, pricePerStep, pkg);
   const { score: complexityScore, impact: complexityImpact } = 
     calculateComplexityScore(complexityFactors, complexityScores, settings);
   
-  const finalMonthlyPrice = basePrice * (1 + complexityImpact / 100);
-  const finalYearlyPrice = finalMonthlyPrice * 12 * (1 - settings.yearlyDiscount / 100);
+  let finalMonthlyPrice = basePrice * (1 + complexityImpact / 100);
+  let finalYearlyPrice = finalMonthlyPrice * 12 * (1 - settings.yearlyDiscount / 100);
+
+  // Convert currency if function is provided and currency is different from DKK
+  if (convertCurrency && selectedCurrency && selectedCurrency !== 'DKK') {
+    finalMonthlyPrice = convertCurrency(finalMonthlyPrice, selectedCurrency);
+    finalYearlyPrice = convertCurrency(finalYearlyPrice, selectedCurrency);
+  }
   
   return {
     userCount,

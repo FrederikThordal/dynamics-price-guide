@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { PackagesAdmin } from "@/components/admin/PackagesAdmin";
 import { ComplexityFactorsAdmin } from "@/components/admin/ComplexityFactorsAdmin";
 import { SettingsAdmin } from "@/components/admin/SettingsAdmin";
+import { ExchangeRatesAdmin } from "@/components/admin/ExchangeRatesAdmin";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -26,10 +27,11 @@ const Admin = () => {
         </div>
 
         <Tabs defaultValue="packages" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="packages">Packages</TabsTrigger>
             <TabsTrigger value="complexity">Complexity Factors</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
+            <TabsTrigger value="exchange-rates">Exchange Rates</TabsTrigger>
           </TabsList>
 
           <TabsContent value="packages">
@@ -70,6 +72,20 @@ const Admin = () => {
               </CardHeader>
               <CardContent>
                 <SettingsAdmin />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="exchange-rates">
+            <Card>
+              <CardHeader>
+                <CardTitle>Exchange Rates</CardTitle>
+                <CardDescription>
+                  Manage currency conversion rates (base currency: DKK)
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ExchangeRatesAdmin />
               </CardContent>
             </Card>
           </TabsContent>
