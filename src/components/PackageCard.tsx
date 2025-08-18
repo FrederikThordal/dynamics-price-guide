@@ -2,16 +2,19 @@ import { Package } from "@/types/pricing";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatCurrency } from "@/utils/pricingCalculator";
-import { Check } from "lucide-react";
+import { Check, X } from "lucide-react";
+import { seedPackages } from "@/data/seedData";
 
 interface PackageCardProps {
   package: Package;
   isSelected: boolean;
   onSelect: (packageId: string) => void;
+  showPricing?: boolean;
 }
 
-export function PackageCard({ package: pkg, isSelected, onSelect }: PackageCardProps) {
+export function PackageCard({ package: pkg, isSelected, onSelect, showPricing = false }: PackageCardProps) {
+  const premiumPackage = seedPackages.find(p => p.recommended);
+  
   const getButtonVariant = () => {
     if (pkg.recommended && isSelected) return "recommended";
     if (pkg.recommended) return "recommended";
@@ -19,6 +22,17 @@ export function PackageCard({ package: pkg, isSelected, onSelect }: PackageCardP
     if (isSelected) return "hero";
     return "outline";
   };
+
+  const getExcludedFeatures = () => {
+    if (!premiumPackage || pkg.recommended) return [];
+    
+    const pkgFeatureTypes = pkg.features.map(f => f.name);
+    return premiumPackage.features.filter(premiumFeature => 
+      !pkgFeatureTypes.includes(premiumFeature.name)
+    );
+  };
+
+  const excludedFeatures = getExcludedFeatures();
 
   return (
     <Card className={`relative transition-all duration-300 shadow-card hover:shadow-elevated ${
@@ -42,9 +56,15 @@ export function PackageCard({ package: pkg, isSelected, onSelect }: PackageCardP
         <CardTitle className="text-xl font-bold text-foreground">
           {pkg.name}
         </CardTitle>
-        <CardDescription className="text-lg font-semibold text-primary">
-          From {formatCurrency(pkg.minMonthlyFee)}/month
-        </CardDescription>
+        {!showPricing ? (
+          <CardDescription className="text-sm text-muted-foreground">
+            {pkg.recommended ? "Most Popular Choice" : "Professional Solution"}
+          </CardDescription>
+        ) : (
+          <CardDescription className="text-lg font-semibold text-primary">
+            Starting from calculated price
+          </CardDescription>
+        )}
       </CardHeader>
       
       <CardContent className="space-y-4">
@@ -67,6 +87,33 @@ export function PackageCard({ package: pkg, isSelected, onSelect }: PackageCardP
             ))}
           </ul>
         </div>
+
+        {!pkg.recommended && excludedFeatures.length > 0 && (
+          <div className="space-y-3 pt-4 border-t border-muted">
+            <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
+              Not included (available in Premium):
+            </h4>
+            <ul className="space-y-2">
+              {excludedFeatures.slice(0, 3).map((feature) => (
+                <li key={feature.id} className="flex items-start gap-3">
+                  <X className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                  <span className="text-sm text-muted-foreground">
+                    <span className="font-medium">{feature.quantity} {feature.unit}</span>
+                    {feature.period !== 'none' && (
+                      <span>/{feature.period}</span>
+                    )}
+                    <span className="block">{feature.name}</span>
+                  </span>
+                </li>
+              ))}
+              {excludedFeatures.length > 3 && (
+                <li className="text-xs text-muted-foreground italic">
+                  +{excludedFeatures.length - 3} more features in Premium
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
       </CardContent>
       
       <CardFooter>

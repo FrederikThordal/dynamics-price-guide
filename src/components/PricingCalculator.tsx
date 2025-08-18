@@ -1,40 +1,29 @@
 import { useState, useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
-import { PackageCard } from "./PackageCard";
 import { seedPackages, seedComplexityFactors } from "@/data/seedData";
 import { calculateFinalPricing, formatCurrency } from "@/utils/pricingCalculator";
 import { UserAssessment } from "./UserAssessment";
 import { ComplexityAssessment } from "./ComplexityAssessment";
-import { Users, Calculator, Zap, Download, Share2, ArrowLeft } from "lucide-react";
+import { PackageSelection } from "./PackageSelection";
+import { Download, Share2, ArrowLeft } from "lucide-react";
 import { UserAssessment as UserAssessmentType } from "@/types/pricing";
 
 export function PricingCalculator() {
   const [assessment, setAssessment] = useState<UserAssessmentType | null>(null);
   const [complexityScores, setComplexityScores] = useState<Record<string, number>>({});
   const [complexityCompleted, setComplexityCompleted] = useState(false);
-  const [selectedPackage, setSelectedPackage] = useState(seedPackages[1].id); // Premium by default
-  const [showResults, setShowResults] = useState(false);
+  const [packageSelected, setPackageSelected] = useState(false);
+  const [selectedPackage, setSelectedPackage] = useState('');
   const [showYearly, setShowYearly] = useState(false);
 
-  const selectedPkg = seedPackages.find(pkg => pkg.id === selectedPackage)!;
+  const selectedPkg = seedPackages.find(pkg => pkg.id === selectedPackage);
   
   const calculation = useMemo(() => 
-    assessment ? calculateFinalPricing(assessment.userCount, selectedPkg, complexityScores, seedComplexityFactors) : null,
+    assessment && selectedPkg ? calculateFinalPricing(assessment.userCount, selectedPkg, complexityScores, seedComplexityFactors) : null,
     [assessment, selectedPkg, complexityScores]
   );
-
-  const handleUserCountChange = (value: string) => {
-    const num = parseInt(value) || 0;
-    if (assessment) {
-      setAssessment({ ...assessment, userCount: Math.max(1, num) });
-    }
-  };
 
   const handleComplexityScore = (factorId: string, score: number) => {
     setComplexityScores(prev => ({
@@ -47,20 +36,21 @@ export function PricingCalculator() {
     setComplexityCompleted(true);
   };
 
-  const handleBackToComplexity = () => {
-    setComplexityCompleted(false);
-    setShowResults(false);
+  const handlePackageSelect = (packageId: string) => {
+    setSelectedPackage(packageId);
   };
 
-  const getTierDescription = () => {
-    if (!calculation) return '';
-    if (calculation.tier === 'tier1') {
-      return `≤1,000 users (billed in steps of ${calculation.stepSize})`;
-    } else if (calculation.tier === 'tier2') {
-      return `1,001-10,000 users (billed in steps of ${calculation.stepSize})`;
-    } else {
-      return `10,001+ users (billed in steps of ${calculation.stepSize})`;
-    }
+  const handlePackageSelectionComplete = () => {
+    setPackageSelected(true);
+  };
+
+  const handleBackToComplexity = () => {
+    setComplexityCompleted(false);
+    setPackageSelected(false);
+  };
+
+  const handleBackToPackages = () => {
+    setPackageSelected(false);
   };
 
   const formatPrice = (amount: number) => {
@@ -85,271 +75,160 @@ export function PricingCalculator() {
     );
   }
 
-  if (!calculation) return null;
+  // Show package selection if not completed
+  if (!packageSelected) {
+    return (
+      <PackageSelection
+        assessment={assessment}
+        complexityScores={complexityScores}
+        selectedPackage={selectedPackage}
+        onPackageSelect={handlePackageSelect}
+        onContinue={handlePackageSelectionComplete}
+        onBack={handleBackToComplexity}
+      />
+    );
+  }
+
+  if (!calculation || !selectedPkg) return null;
 
   return (
     <div className="min-h-screen bg-gradient-hero">
       <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-2 mb-4">
+        {/* Results Section */}
+        <div className="space-y-8">
+          <div className="text-center">
             <Button
-              variant="ghost"
-              onClick={handleBackToComplexity}
-              className="gap-2"
+              variant="outline"
+              onClick={handleBackToPackages}
+              className="mb-6"
             >
-              <ArrowLeft className="h-4 w-4" />
-              Back to Complexity
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Package Selection
             </Button>
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Choose Your Package
-          </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Based on {assessment.userCount.toLocaleString()} users • {assessment.currency.name} • Complexity assessed
-          </p>
-        </div>
 
-        {!showResults ? (
-          <div className="space-y-12">
-            {/* Package Selection */}
-            <section>
-              <h2 className="text-2xl font-bold text-center mb-8 flex items-center justify-center gap-2">
-                <Zap className="h-6 w-6 text-primary" />
-                Choose Your Package
-              </h2>
-              <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-                {seedPackages.map((pkg) => (
-                  <PackageCard
-                    key={pkg.id}
-                    package={pkg}
-                    isSelected={selectedPackage === pkg.id}
-                    onSelect={setSelectedPackage}
-                  />
-                ))}
-              </div>
-            </section>
-
-            {/* User Count Input */}
-            <section>
-              <Card className="max-w-2xl mx-auto shadow-card">
-                <CardHeader className="text-center">
-                  <CardTitle className="flex items-center justify-center gap-2">
-                    <Users className="h-5 w-5 text-primary" />
-                    Number of Users
-                  </CardTitle>
-                  <CardDescription>
-                    Enter your total user count. Pricing tiers: {getTierDescription()}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
+          {/* Price Summary */}
+          <Card className="max-w-4xl mx-auto shadow-elevated">
+            <CardHeader className="text-center">
+              <CardTitle className="text-3xl font-bold">
+                Your {selectedPkg.name} Package Pricing
+              </CardTitle>
+              <CardDescription className="text-lg">
+                Based on {calculation.billableUsers.toLocaleString()} billable users • {assessment.currency.name}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Price Breakdown */}
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-lg">Price Breakdown</h3>
                   <div className="space-y-2">
-                    <Label htmlFor="userCount">User Count</Label>
-                    <Input
-                      id="userCount"
-                      type="number"
-                      value={assessment.userCount}
-                      onChange={(e) => handleUserCountChange(e.target.value)}
-                      placeholder="Enter number of users"
-                      className="text-center text-lg"
-                      min="1"
-                    />
-                  </div>
-                  
-                  <div className="space-y-4">
-                    <Label>Adjust with slider:</Label>
-                    <Slider
-                      value={[assessment.userCount]}
-                      onValueChange={(value) => setAssessment({ ...assessment, userCount: value[0] })}
-                      max={50000}
-                      min={1}
-                      step={calculation.tier === 'tier1' ? 100 : calculation.tier === 'tier2' ? 500 : 10000}
-                      className="w-full"
-                    />
-                    <div className="flex justify-between text-sm text-muted-foreground">
-                      <span>1</span>
-                      <span>50,000+</span>
+                    <div className="flex justify-between">
+                      <span>Base Price:</span>
+                      <span className="font-medium">{formatPrice(calculation.basePrice)}/month</span>
                     </div>
-                  </div>
-
-                  {assessment.userCount !== calculation.billableUsers && (
-                    <div className="bg-accent p-4 rounded-lg">
-                      <p className="text-sm text-accent-foreground">
-                        <strong>Billing Note:</strong> You entered {assessment.userCount.toLocaleString()} users → 
-                        billed at {calculation.billableUsers.toLocaleString()} users ({getTierDescription()})
-                      </p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </section>
-
-            {/* Complexity Summary */}
-            <section>
-              <Card className="max-w-2xl mx-auto shadow-card">
-                <CardHeader className="text-center">
-                  <CardTitle className="flex items-center justify-center gap-2">
-                    <Calculator className="h-5 w-5 text-primary" />
-                    Complexity Summary
-                  </CardTitle>
-                  <CardDescription>
-                    Your complexity assessment results
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4 text-center">
-                    <div className="bg-accent p-4 rounded-lg">
-                      <p className="text-2xl font-bold text-primary">{calculation.complexityScore.toFixed(1)}%</p>
-                      <p className="text-sm text-muted-foreground">Complexity Score</p>
-                    </div>
-                    <div className="bg-accent p-4 rounded-lg">
-                      <p className="text-2xl font-bold text-primary">+{calculation.complexityImpact.toFixed(1)}%</p>
-                      <p className="text-sm text-muted-foreground">Price Impact</p>
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <h4 className="font-medium">Completed Assessments:</h4>
-                    {Object.entries(complexityScores).map(([factorId, score]) => {
-                      const factor = seedComplexityFactors.find(f => f.id === factorId);
-                      if (!factor) return null;
-                      return (
-                        <div key={factorId} className="flex justify-between items-center text-sm">
-                          <span>{factor.name}:</span>
-                          <Badge variant="secondary">{factor.labels[score]}</Badge>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </CardContent>
-              </Card>
-            </section>
-
-            {/* Calculate Button */}
-            <div className="text-center">
-              <Button
-                variant="hero"
-                size="xl"
-                onClick={() => setShowResults(true)}
-                className="min-w-64"
-              >
-                Calculate Your Price
-              </Button>
-            </div>
-          </div>
-        ) : (
-          /* Results Section */
-          <div className="space-y-8">
-            <div className="text-center">
-              <Button
-                variant="outline"
-                onClick={handleBackToComplexity}
-                className="mb-6"
-              >
-                ← Back to Complexity
-              </Button>
-            </div>
-
-            {/* Price Summary */}
-            <Card className="max-w-4xl mx-auto shadow-elevated">
-              <CardHeader className="text-center">
-                <CardTitle className="text-3xl font-bold">
-                  Your {selectedPkg.name} Package Pricing
-                </CardTitle>
-                <CardDescription className="text-lg">
-                  Based on {calculation.billableUsers.toLocaleString()} billable users
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Price Breakdown */}
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div className="space-y-4">
-                    <h3 className="font-semibold text-lg">Price Breakdown</h3>
-                    <div className="space-y-2">
+                    {calculation.complexityImpact > 0 && (
                       <div className="flex justify-between">
-                        <span>Base Price:</span>
-                        <span className="font-medium">{formatPrice(calculation.basePrice)}/month</span>
+                        <span>Complexity Uplift ({calculation.complexityImpact.toFixed(1)}%):</span>
+                        <span className="font-medium">
+                          +{formatPrice(calculation.finalMonthlyPrice - calculation.basePrice)}/month
+                        </span>
                       </div>
-                      {calculation.complexityImpact > 0 && (
-                        <div className="flex justify-between">
-                          <span>Complexity Uplift ({calculation.complexityImpact.toFixed(1)}%):</span>
-                          <span className="font-medium">
-                            +{formatPrice(calculation.finalMonthlyPrice - calculation.basePrice)}/month
-                          </span>
-                        </div>
+                    )}
+                    <hr className="my-2" />
+                    <div className="flex justify-between text-lg font-bold">
+                      <span>Monthly Total:</span>
+                      <span className="text-primary">{formatPrice(calculation.finalMonthlyPrice)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-semibold text-lg">Pricing Options</h3>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowYearly(!showYearly)}
+                    >
+                      {showYearly ? "Show Monthly" : "Show Yearly"}
+                    </Button>
+                  </div>
+                  
+                  <div className="bg-gradient-primary p-6 rounded-lg text-primary-foreground">
+                    <div className="text-center">
+                      <p className="text-sm opacity-90">
+                        {showYearly ? "Annual Price (10% discount)" : "Monthly Price"}
+                      </p>
+                      <p className="text-3xl font-bold">
+                        {formatPrice(showYearly ? calculation.finalYearlyPrice : calculation.finalMonthlyPrice)}
+                        <span className="text-lg font-normal">
+                          /{showYearly ? "year" : "month"}
+                        </span>
+                      </p>
+                      {showYearly && (
+                        <p className="text-sm opacity-90 mt-1">
+                          Save {formatPrice(calculation.finalMonthlyPrice * 12 - calculation.finalYearlyPrice)} annually
+                        </p>
                       )}
-                      <hr className="my-2" />
-                      <div className="flex justify-between text-lg font-bold">
-                        <span>Monthly Total:</span>
-                        <span className="text-primary">{formatPrice(calculation.finalMonthlyPrice)}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-semibold text-lg">Pricing Options</h3>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setShowYearly(!showYearly)}
-                      >
-                        {showYearly ? "Show Monthly" : "Show Yearly"}
-                      </Button>
-                    </div>
-                    
-                    <div className="bg-gradient-primary p-6 rounded-lg text-primary-foreground">
-                      <div className="text-center">
-                        <p className="text-sm opacity-90">
-                          {showYearly ? "Annual Price (10% discount)" : "Monthly Price"}
-                        </p>
-                        <p className="text-3xl font-bold">
-                          {formatPrice(showYearly ? calculation.finalYearlyPrice : calculation.finalMonthlyPrice)}
-                          <span className="text-lg font-normal">
-                            /{showYearly ? "year" : "month"}
-                          </span>
-                        </p>
-                        {showYearly && (
-                          <p className="text-sm opacity-90 mt-1">
-                            Save {formatPrice(calculation.finalMonthlyPrice * 12 - calculation.finalYearlyPrice)} annually
-                          </p>
-                        )}
-                      </div>
                     </div>
                   </div>
                 </div>
+              </div>
 
-                {/* Features List */}
-                <div>
-                  <h3 className="font-semibold text-lg mb-4">Included Features</h3>
-                  <div className="grid md:grid-cols-2 gap-3">
-                    {selectedPkg.features.map((feature) => (
-                      <div key={feature.id} className="flex items-center gap-3 p-3 bg-muted rounded-lg">
-                        <Badge variant="secondary" className="font-medium">
-                          {feature.quantity} {feature.unit}
-                          {feature.period !== 'none' && `/${feature.period}`}
-                        </Badge>
-                        <span className="text-sm">{feature.name}</span>
-                      </div>
-                    ))}
+              {/* Complexity Summary */}
+              <div className="bg-muted p-6 rounded-lg">
+                <h3 className="font-semibold text-lg mb-4">Complexity Assessment Summary</h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center mb-4">
+                  <div className="bg-background p-3 rounded">
+                    <p className="text-2xl font-bold text-primary">{calculation.complexityScore.toFixed(1)}%</p>
+                    <p className="text-xs text-muted-foreground">Score</p>
+                  </div>
+                  <div className="bg-background p-3 rounded">
+                    <p className="text-2xl font-bold text-primary">+{calculation.complexityImpact.toFixed(1)}%</p>
+                    <p className="text-xs text-muted-foreground">Impact</p>
+                  </div>
+                  <div className="bg-background p-3 rounded">
+                    <p className="text-2xl font-bold text-primary">{Object.keys(complexityScores).length}</p>
+                    <p className="text-xs text-muted-foreground">Factors</p>
+                  </div>
+                  <div className="bg-background p-3 rounded">
+                    <p className="text-2xl font-bold text-primary">{assessment.userCount.toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground">Users</p>
                   </div>
                 </div>
+              </div>
 
-                {/* Action Buttons */}
-                <div className="flex flex-wrap gap-4 justify-center pt-6">
-                  <Button variant="hero" size="lg" className="gap-2">
-                    <Download className="h-4 w-4" />
-                    Export PDF Quote
-                  </Button>
-                  <Button variant="outline" size="lg" className="gap-2">
-                    <Share2 className="h-4 w-4" />
-                    Share Quote
-                  </Button>
+              {/* Features List */}
+              <div>
+                <h3 className="font-semibold text-lg mb-4">Included Features</h3>
+                <div className="grid md:grid-cols-2 gap-3">
+                  {selectedPkg.features.map((feature) => (
+                    <div key={feature.id} className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+                      <Badge variant="secondary" className="font-medium">
+                        {feature.quantity} {feature.unit}
+                        {feature.period !== 'none' && `/${feature.period}`}
+                      </Badge>
+                      <span className="text-sm">{feature.name}</span>
+                    </div>
+                  ))}
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap gap-4 justify-center pt-6">
+                <Button variant="hero" size="lg" className="gap-2">
+                  <Download className="h-4 w-4" />
+                  Export PDF Quote
+                </Button>
+                <Button variant="outline" size="lg" className="gap-2">
+                  <Share2 className="h-4 w-4" />
+                  Share Quote
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
