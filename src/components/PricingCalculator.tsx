@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { calculateFinalPricing, formatCurrency } from "@/utils/pricingCalculator";
+import { calculateFinalPricing, formatCurrency, calculateDynamicFeatureQuantity } from "@/utils/pricingCalculator";
 import { usePricingData } from "@/hooks/usePricingData";
 import { UserAssessment } from "./UserAssessment";
 import { ComplexityAssessment } from "./ComplexityAssessment";
@@ -160,7 +160,7 @@ export function PricingCalculator() {
                       {selectedPkg.features.map((feature) => (
                         <li key={feature.id} className="flex items-center gap-2 text-sm">
                           <Badge variant="secondary" className="text-xs">
-                            {feature.quantity} {feature.unit}
+                            {calculateDynamicFeatureQuantity(feature, assessment.userCount, calculation.finalMonthlyPrice)} {feature.unit}
                             {feature.period !== 'none' && `/${feature.period}`}
                           </Badge>
                           <span>{feature.name}</span>
@@ -302,7 +302,7 @@ export function PricingCalculator() {
                   {selectedPkg.features.map((feature) => (
                     <div key={feature.id} className="flex items-center gap-3 p-3 bg-muted rounded-lg">
                       <Badge variant="secondary" className="font-medium">
-                        {feature.quantity} {feature.unit}
+                        {calculateDynamicFeatureQuantity(feature, assessment.userCount, calculation.finalMonthlyPrice)} {feature.unit}
                         {feature.period !== 'none' && `/${feature.period}`}
                       </Badge>
                       <span className="text-sm">{feature.name}</span>
