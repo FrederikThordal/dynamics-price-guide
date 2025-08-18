@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { Calculator, ArrowRight, ArrowLeft } from "lucide-react";
 import { seedComplexityFactors } from "@/data/seedData";
 import { UserAssessment } from "@/types/pricing";
@@ -77,25 +78,32 @@ export function ComplexityAssessment({
                 </div>
                 
                 <div className="space-y-3">
-                  <Slider
-                    value={[complexityScores[factor.id] || 0]}
-                    onValueChange={(value) => onScoreChange(factor.id, value[0])}
-                    max={factor.scale}
-                    min={0}
-                    step={1}
-                    className="w-full"
-                  />
-                  <div className="flex justify-between text-xs text-muted-foreground">
-                    {factor.labels.map((label, index) => (
-                      <span key={index} className="text-center flex-1">
-                        {label}
-                      </span>
-                    ))}
-                  </div>
+                  <Label htmlFor={factor.id}>Select your level:</Label>
+                  <Select
+                    value={complexityScores[factor.id]?.toString() || ""}
+                    onValueChange={(value) => onScoreChange(factor.id, parseInt(value))}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Choose an option..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {factor.labels.map((label, index) => (
+                        <SelectItem key={index} value={index.toString()}>
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="text-xs">
+                              {index + 1}
+                            </Badge>
+                            <span>{label}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  
                   {complexityScores[factor.id] !== undefined && (
                     <div className="bg-accent p-3 rounded-lg">
                       <p className="text-sm font-medium text-accent-foreground">
-                        Selected: {factor.labels[complexityScores[factor.id]]}
+                        <span className="text-primary">Selected:</span> {factor.labels[complexityScores[factor.id]]}
                       </p>
                     </div>
                   )}
