@@ -1,0 +1,212 @@
+import { Package, ComplexityFactor, Settings } from "@/types/pricing";
+
+export const seedPackages: Package[] = [
+  {
+    id: "basic",
+    name: "Basic",
+    recommended: false,
+    minMonthlyFee: 13500,
+    pricePer100: 2500,
+    pricePer500: 10000,
+    pricePer10k: 150000,
+    status: "active",
+    features: [
+      {
+        id: "support-basic",
+        name: "Solution Support",
+        quantity: 5,
+        unit: "tickets",
+        period: "month"
+      },
+      {
+        id: "releases-basic",
+        name: "Releases",
+        quantity: 2,
+        unit: "releases",
+        period: "year"
+      },
+      {
+        id: "workshop-basic",
+        name: "Workshop",
+        quantity: 1,
+        unit: "workshop",
+        period: "year"
+      }
+    ]
+  },
+  {
+    id: "premium",
+    name: "Premium",
+    recommended: true,
+    minMonthlyFee: 32650,
+    pricePer100: 5000,
+    pricePer500: 20000,
+    pricePer10k: 300000,
+    status: "active",
+    features: [
+      {
+        id: "support-premium",
+        name: "Solution Support",
+        quantity: 10,
+        unit: "tickets",
+        period: "month"
+      },
+      {
+        id: "change-guidance-premium",
+        name: "Change Guidance",
+        quantity: 3,
+        unit: "blocks",
+        period: "month"
+      },
+      {
+        id: "release-assessments-premium",
+        name: "Release Assessments",
+        quantity: 1,
+        unit: "assessment",
+        period: "year"
+      },
+      {
+        id: "releases-premium",
+        name: "Releases",
+        quantity: 2,
+        unit: "releases",
+        period: "year"
+      },
+      {
+        id: "workshop-premium",
+        name: "Workshop",
+        quantity: 1,
+        unit: "workshop",
+        period: "year"
+      }
+    ]
+  },
+  {
+    id: "enterprise",
+    name: "Enterprise",
+    recommended: false,
+    minMonthlyFee: 75048,
+    pricePer100: 9000,
+    pricePer500: 36000,
+    pricePer10k: 520000,
+    status: "active",
+    features: [
+      {
+        id: "support-enterprise",
+        name: "Solution Support",
+        quantity: 20,
+        unit: "tickets",
+        period: "month"
+      },
+      {
+        id: "change-guidance-enterprise",
+        name: "Change Guidance",
+        quantity: 5,
+        unit: "blocks",
+        period: "month"
+      },
+      {
+        id: "release-assessments-enterprise",
+        name: "Release Assessments",
+        quantity: 2,
+        unit: "assessments",
+        period: "year"
+      },
+      {
+        id: "releases-enterprise",
+        name: "Releases",
+        quantity: 2,
+        unit: "releases",
+        period: "year"
+      },
+      {
+        id: "workshop-enterprise",
+        name: "Workshop",
+        quantity: 1,
+        unit: "workshop",
+        period: "year"
+      },
+      {
+        id: "uptime-monitoring",
+        name: "Uptime Monitoring",
+        quantity: 5,
+        unit: "jobs",
+        period: "none"
+      },
+      {
+        id: "license-optimization",
+        name: "License Optimization",
+        quantity: 30,
+        unit: "processes",
+        period: "none"
+      },
+      {
+        id: "automated-testing",
+        name: "Automated Testing",
+        quantity: 1,
+        unit: "included",
+        period: "none"
+      }
+    ]
+  }
+];
+
+export const seedComplexityFactors: ComplexityFactor[] = [
+  {
+    id: "timezones",
+    name: "Timezones",
+    scale: 5,
+    weight: 0.15,
+    description: "Number of timezones your organization operates across",
+    labels: ["Single timezone", "2 timezones", "3 timezones", "4 timezones", "5+ timezones"]
+  },
+  {
+    id: "operating-hours",
+    name: "Operating Hours",
+    scale: 4,
+    weight: 0.1,
+    description: "Business hours coverage requirements",
+    labels: ["Standard (8-5)", "Extended (7-7)", "Extended+ (6-8)", "24/7 Operations"]
+  },
+  {
+    id: "entities",
+    name: "Business Entities",
+    scale: 5,
+    weight: 0.2,
+    description: "Number of separate business entities or subsidiaries",
+    labels: ["1 entity", "2-3 entities", "4-6 entities", "7-10 entities", "10+ entities"]
+  },
+  {
+    id: "integrations",
+    name: "System Integrations",
+    scale: 5,
+    weight: 0.25,
+    description: "Number of external systems integrated with Dynamics 365",
+    labels: ["0-2 systems", "3-5 systems", "6-10 systems", "11-15 systems", "15+ systems"]
+  },
+  {
+    id: "projects",
+    name: "Active Projects",
+    scale: 4,
+    weight: 0.15,
+    description: "Number of concurrent implementation/upgrade projects",
+    labels: ["1-2 projects", "3-4 projects", "5-7 projects", "8+ projects"]
+  },
+  {
+    id: "maturity",
+    name: "Digital Maturity",
+    scale: 5,
+    weight: 0.15,
+    description: "Organization's digital transformation maturity level",
+    labels: ["Beginning", "Developing", "Defined", "Managed", "Optimized"]
+  }
+];
+
+export const seedSettings: Settings = {
+  currency: "USD",
+  yearlyDiscount: 10, // 10% discount for yearly
+  minComplexityImpact: 0,
+  maxComplexityImpact: 50,
+  companyName: "Dynamics Solutions",
+  pdfFooter: "© 2024 Dynamics Solutions. All rights reserved."
+};
