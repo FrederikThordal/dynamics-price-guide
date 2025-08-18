@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -370,76 +370,76 @@ export const PackagesAdmin = () => {
                         Add Feature
                       </Button>
                     </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>{editingFeature ? 'Edit Feature' : 'Add Feature'}</DialogTitle>
-                    </DialogHeader>
-                    <form onSubmit={handleFeatureSubmit} className="space-y-4">
-                      <div>
-                        <Label htmlFor="feature_id">Feature ID</Label>
-                        <Input
-                          id="feature_id"
-                          name="feature_id"
-                          defaultValue={editingFeature?.feature_id}
-                          required
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="name">Feature Name</Label>
-                        <Input
-                          id="name"
-                          name="name"
-                          defaultValue={editingFeature?.name}
-                          required
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>{editingFeature ? 'Edit Feature' : 'Add Feature'}</DialogTitle>
+                      </DialogHeader>
+                      <form onSubmit={handleFeatureSubmit} className="space-y-4">
                         <div>
-                          <Label htmlFor="quantity">Quantity</Label>
+                          <Label htmlFor="feature_id">Feature ID</Label>
                           <Input
-                            id="quantity"
-                            name="quantity"
-                            type="number"
-                            defaultValue={editingFeature?.quantity}
+                            id="feature_id"
+                            name="feature_id"
+                            defaultValue={editingFeature?.feature_id}
                             required
                           />
                         </div>
                         <div>
-                          <Label htmlFor="unit">Unit</Label>
+                          <Label htmlFor="name">Feature Name</Label>
                           <Input
-                            id="unit"
-                            name="unit"
-                            defaultValue={editingFeature?.unit}
+                            id="name"
+                            name="name"
+                            defaultValue={editingFeature?.name}
                             required
                           />
                         </div>
-                      </div>
-                      <div>
-                        <Label htmlFor="period">Period</Label>
-                        <Select name="period" defaultValue={editingFeature?.period || 'month'}>
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="month">Month</SelectItem>
-                            <SelectItem value="year">Year</SelectItem>
-                            <SelectItem value="one-time">One-time</SelectItem>
-                            <SelectItem value="none">None</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label htmlFor="notes">Notes (optional)</Label>
-                        <Input
-                          id="notes"
-                          name="notes"
-                          defaultValue={editingFeature?.notes}
-                        />
-                      </div>
-                      <Button type="submit" className="w-full">
-                        {editingFeature ? 'Update' : 'Add'} Feature
-                      </Button>
-                    </form>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="quantity">Quantity</Label>
+                            <Input
+                              id="quantity"
+                              name="quantity"
+                              type="number"
+                              defaultValue={editingFeature?.quantity}
+                              required
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="unit">Unit</Label>
+                            <Input
+                              id="unit"
+                              name="unit"
+                              defaultValue={editingFeature?.unit}
+                              required
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <Label htmlFor="period">Period</Label>
+                          <Select name="period" defaultValue={editingFeature?.period || 'month'}>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="month">Month</SelectItem>
+                              <SelectItem value="year">Year</SelectItem>
+                              <SelectItem value="one-time">One-time</SelectItem>
+                              <SelectItem value="none">None</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label htmlFor="notes">Notes (optional)</Label>
+                          <Input
+                            id="notes"
+                            name="notes"
+                            defaultValue={editingFeature?.notes}
+                          />
+                        </div>
+                        <Button type="submit" className="w-full">
+                          {editingFeature ? 'Update' : 'Add'} Feature
+                        </Button>
+                      </form>
                     </DialogContent>
                   </Dialog>
                 </div>
