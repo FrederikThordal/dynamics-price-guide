@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Check, X } from "lucide-react";
-
 interface PackageCardProps {
   packages: Package[];
   package: Package;
@@ -12,10 +11,14 @@ interface PackageCardProps {
   onSelect: (packageId: string) => void;
   showPricing?: boolean;
 }
-
-export function PackageCard({ packages, package: pkg, isSelected, onSelect, showPricing = false }: PackageCardProps) {
+export function PackageCard({
+  packages,
+  package: pkg,
+  isSelected,
+  onSelect,
+  showPricing = false
+}: PackageCardProps) {
   const premiumPackage = packages.find(p => p.recommended);
-  
   const getButtonVariant = () => {
     if (pkg.recommended && isSelected) return "recommended";
     if (pkg.recommended) return "recommended";
@@ -23,89 +26,56 @@ export function PackageCard({ packages, package: pkg, isSelected, onSelect, show
     if (isSelected) return "hero";
     return "outline";
   };
-
   const getExcludedFeatures = () => {
     if (!premiumPackage || pkg.recommended) return [];
-    
     const pkgFeatureTypes = pkg.features.map(f => f.name);
-    return premiumPackage.features.filter(premiumFeature => 
-      !pkgFeatureTypes.includes(premiumFeature.name)
-    );
+    return premiumPackage.features.filter(premiumFeature => !pkgFeatureTypes.includes(premiumFeature.name));
   };
-
   const excludedFeatures = getExcludedFeatures();
 
   // Package details content for hover card
-  const packageDetails = (
-    <div className="space-y-4">
+  const packageDetails = <div className="space-y-4">
       <div className="space-y-3">
         <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
           What's included:
         </h4>
         <ul className="space-y-2">
-          {pkg.features.map((feature) => (
-            <li key={feature.id} className="flex items-start gap-3">
+          {pkg.features.map(feature => <li key={feature.id} className="flex items-start gap-3">
               <Check className="h-4 w-4 text-recommended flex-shrink-0 mt-0.5" />
               <span className="text-sm text-foreground">
                 <span className="font-medium">{feature.quantity} {feature.unit}</span>
-                {feature.period !== 'none' && (
-                  <span className="text-muted-foreground">/{feature.period}</span>
-                )}
+                {feature.period !== 'none' && <span className="text-muted-foreground">/{feature.period}</span>}
                 <span className="block text-muted-foreground">{feature.name}</span>
               </span>
-            </li>
-          ))}
+            </li>)}
         </ul>
       </div>
 
-      {!pkg.recommended && excludedFeatures.length > 0 && (
-        <div className="space-y-3 pt-4 border-t border-muted">
+      {!pkg.recommended && excludedFeatures.length > 0 && <div className="space-y-3 pt-4 border-t border-muted">
           <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
             Not included (available in Premium):
           </h4>
           <ul className="space-y-2">
-            {excludedFeatures.slice(0, 3).map((feature) => (
-              <li key={feature.id} className="flex items-start gap-3">
+            {excludedFeatures.slice(0, 3).map(feature => <li key={feature.id} className="flex items-start gap-3">
                 <X className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
                 <span className="text-sm text-muted-foreground">
                   <span className="font-medium">{feature.quantity} {feature.unit}</span>
-                  {feature.period !== 'none' && (
-                    <span>/{feature.period}</span>
-                  )}
+                  {feature.period !== 'none' && <span>/{feature.period}</span>}
                   <span className="block">{feature.name}</span>
                 </span>
-              </li>
-            ))}
-            {excludedFeatures.length > 3 && (
-              <li className="text-xs text-muted-foreground italic">
+              </li>)}
+            {excludedFeatures.length > 3 && <li className="text-xs text-muted-foreground italic">
                 +{excludedFeatures.length - 3} more features in Premium
-              </li>
-            )}
+              </li>}
           </ul>
-        </div>
-      )}
-    </div>
-  );
-
-  return (
-    <HoverCard>
+        </div>}
+    </div>;
+  return <HoverCard>
       <HoverCardTrigger asChild>
-        <Card className={`relative transition-all duration-300 shadow-card hover:shadow-elevated cursor-pointer ${
-          isSelected 
-            ? "ring-2 ring-primary shadow-glow transform scale-105" 
-            : "hover:transform hover:scale-105"
-        } ${
-          pkg.recommended 
-            ? "border-recommended border-2" 
-            : ""
-        }`}>
-          {pkg.recommended && (
-            <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-              <Badge className="bg-recommended text-recommended-foreground px-3 py-1 text-xs font-semibold">
-                Recommended
-              </Badge>
-            </div>
-          )}
+        <Card className={`relative transition-all duration-300 shadow-card hover:shadow-elevated cursor-pointer ${isSelected ? "ring-2 ring-primary shadow-glow transform scale-105" : "hover:transform hover:scale-105"} ${pkg.recommended ? "border-recommended border-2" : ""}`}>
+          {pkg.recommended && <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+              
+            </div>}
           
           <CardHeader className="text-center pb-4">
             <CardTitle className="text-xl font-bold text-foreground">
@@ -117,12 +87,7 @@ export function PackageCard({ packages, package: pkg, isSelected, onSelect, show
           </CardHeader>
           
           <CardFooter className="pt-0">
-            <Button
-              variant={getButtonVariant()}
-              size="lg"
-              className="w-full"
-              onClick={() => onSelect(pkg.id)}
-            >
+            <Button variant={getButtonVariant()} size="lg" className="w-full" onClick={() => onSelect(pkg.id)}>
               {isSelected ? "Selected" : "Select Package"}
             </Button>
           </CardFooter>
@@ -137,6 +102,5 @@ export function PackageCard({ packages, package: pkg, isSelected, onSelect, show
         </div>
         {packageDetails}
       </HoverCardContent>
-    </HoverCard>
-  );
+    </HoverCard>;
 }
