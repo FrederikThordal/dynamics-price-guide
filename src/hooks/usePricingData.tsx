@@ -9,145 +9,77 @@ interface ExchangeRate {
 }
 
 export const usePricingData = () => {
-  const { data: packages = [], isLoading: packagesLoading } = useQuery({
-    queryKey: ['packages'],
+  const { data: pricingData, isLoading } = useQuery({
+    queryKey: ['secure-pricing-data'],
     queryFn: async () => {
-      const { data: packagesData, error: packagesError } = await supabase
-        .from('packages')
-        .select('*')
-        .eq('status', 'active')
-        .order('name');
-      
-      if (packagesError) throw packagesError;
-
-      const { data: featuresData, error: featuresError } = await supabase
-        .from('features')
-        .select('*');
-      
-      if (featuresError) throw featuresError;
-
-      const { data: tiersData, error: tiersError } = await supabase
-        .from('package_tiers')
-        .select('*')
-        .order('sort_order');
-      
-      if (tiersError) throw tiersError;
-
-      // Group features by package_id
-      const featuresByPackage = featuresData.reduce((acc, feature) => {
-        if (!acc[feature.package_id]) {
-          acc[feature.package_id] = [];
-        }
-        acc[feature.package_id].push({
-          id: feature.feature_id,
-          name: feature.name,
-          quantity: feature.quantity,
-          unit: feature.unit,
-          period: feature.period as 'month' | 'year' | 'one-time' | 'none',
-          notes: feature.notes
-        });
-        return acc;
-      }, {} as Record<string, any[]>);
-
-      // Group tiers by package_id
-      const tiersByPackage = tiersData.reduce((acc, tier) => {
-        if (!acc[tier.package_id]) {
-          acc[tier.package_id] = [];
-        }
-        acc[tier.package_id].push({
-          id: tier.id,
-          packageId: tier.package_id,
-          minUsers: tier.min_users,
-          maxUsers: tier.max_users,
-          stepSize: tier.step_size,
-          pricePerStep: tier.price_per_step,
-          sortOrder: tier.sort_order
-        });
-        return acc;
-      }, {} as Record<string, any[]>);
-
-      // Combine packages with their features and tiers
-      return packagesData.map(pkg => ({
-        id: pkg.id,
-        name: pkg.name,
-        recommended: pkg.recommended,
-        minMonthlyFee: pkg.min_monthly_fee,
-        pricePer100: pkg.price_per_100,
-        pricePer500: pkg.price_per_500,
-        pricePer10k: pkg.price_per_10k,
-        status: pkg.status as 'active' | 'hidden',
-        features: featuresByPackage[pkg.id] || [],
-        tiers: tiersByPackage[pkg.id] || []
-      })) as Package[];
-    }
-  });
-
-  const { data: complexityFactors = [], isLoading: factorsLoading } = useQuery({
-    queryKey: ['complexity-factors'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('complexity_factors')
-        .select('*')
-        .order('name');
+      const { data, error } = await supabase.rpc('get_public_pricing_data');
       
       if (error) throw error;
+      if (!data) throw new Error('No pricing data received');
       
-      return data.map(factor => ({
-        id: factor.id,
-        name: factor.name,
-        scale: factor.scale,
-        weight: factor.weight,
-        description: factor.description,
-        labels: Array.isArray(factor.labels) ? factor.labels : JSON.parse(factor.labels as string || '[]')
-      })) as ComplexityFactor[];
+      return data;
     }
   });
 
-  const { data: settings, isLoading: settingsLoading } = useQuery({
-    queryKey: ['settings'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('settings')
-        .select('*')
-        .limit(1)
-        .single();
-      
-      if (error) throw error;
-      
-      const currency: Currency = {
-        code: data.currency_code,
-        symbol: data.currency_symbol,
-        name: data.currency_name
-      };
+  // Process and transform the data to match existing interfaces
+  const rawData = pricingData as any;
+  
+  const packages: Package[] = rawData?.packages?.map((pkg: any) => ({
+    id: pkg.id,
+    name: pkg.name,
+    recommended: pkg.recommended,
+    minMonthlyFee: pkg.min_monthly_fee,
+    pricePer100: pkg.price_per_100,
+    pricePer500: pkg.price_per_500,
+    pricePer10k: pkg.price_per_10k,
+    status: 'active' as const,
+    features: pkg.features?.map((f: any) => ({
+      id: f.feature_id,
+      name: f.name,
+      quantity: f.quantity,
+      unit: f.unit,
+      period: f.period as 'month' | 'year' | 'one-time' | 'none',
+      notes: f.notes
+    })) || [],
+    tiers: pkg.tiers?.map((t: any) => ({
+      id: t.id || `${pkg.id}-${t.sort_order}`,
+      packageId: pkg.id,
+      minUsers: t.min_users,
+      maxUsers: t.max_users,
+      stepSize: t.step_size,
+      pricePerStep: t.price_per_step,
+      sortOrder: t.sort_order
+    })) || []
+  })) || [];
 
-      return {
-        currency,
-        yearlyDiscount: data.yearly_discount,
-        minComplexityImpact: data.min_complexity_impact,
-        maxComplexityImpact: data.max_complexity_impact,
-        companyName: data.company_name,
-        pdfFooter: data.pdf_footer,
-        logoUrl: data.logo_url
-      } as Settings;
-    }
-  });
+  const complexityFactors: ComplexityFactor[] = rawData?.complexity_factors?.map((factor: any) => ({
+    id: factor.id,
+    name: factor.name,
+    scale: factor.scale,
+    weight: factor.weight,
+    description: factor.description,
+    labels: Array.isArray(factor.labels) ? factor.labels : JSON.parse(factor.labels as string || '[]')
+  })) || [];
 
-  const { data: exchangeRates = [] } = useQuery({
-    queryKey: ['exchange-rates'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('exchange_rates')
-        .select('*');
-      
-      if (error) throw error;
-      
-      return data.map(rate => ({
-        fromCurrency: rate.from_currency,
-        toCurrency: rate.to_currency,
-        rate: parseFloat(rate.rate.toString())
-      })) as ExchangeRate[];
-    }
-  });
+  const settings: Settings | undefined = rawData?.settings ? {
+    currency: {
+      code: rawData.settings.currency_code,
+      symbol: rawData.settings.currency_symbol,
+      name: rawData.settings.currency_name
+    },
+    yearlyDiscount: rawData.settings.yearly_discount,
+    minComplexityImpact: rawData.settings.min_complexity_impact,
+    maxComplexityImpact: rawData.settings.max_complexity_impact,
+    companyName: 'Dynamics Solutions',
+    pdfFooter: '© 2024 Dynamics Solutions. All rights reserved.',
+    logoUrl: null
+  } : undefined;
+
+  const exchangeRates: ExchangeRate[] = rawData?.exchange_rates?.map((rate: any) => ({
+    fromCurrency: rate.from_currency,
+    toCurrency: rate.to_currency,
+    rate: parseFloat(rate.rate.toString())
+  })) || [];
 
   const supportedCurrencies: Currency[] = [
     { code: 'DKK', symbol: 'kr', name: 'Danish Kroner' },
@@ -174,6 +106,6 @@ export const usePricingData = () => {
     supportedCurrencies,
     exchangeRates,
     convertCurrency,
-    isLoading: packagesLoading || factorsLoading || settingsLoading
+    isLoading
   };
 };
