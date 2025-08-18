@@ -50,7 +50,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
-      setIsLoading(false);
+
+      if (session?.user) {
+        setTimeout(async () => {
+          try {
+            const { data: isAdminResult } = await supabase.rpc('is_admin');
+            setIsAdmin(!!isAdminResult);
+          } catch (error) {
+            console.error('Error checking admin status:', error);
+            setIsAdmin(false);
+          } finally {
+            setIsLoading(false);
+          }
+        }, 0);
+      } else {
+        setIsAdmin(false);
+        setIsLoading(false);
+      }
     });
 
     return () => subscription.unsubscribe();
