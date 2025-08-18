@@ -14,6 +14,86 @@ export type Database = {
   }
   public: {
     Tables: {
+      complexity_factors: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          labels: Json
+          name: string
+          scale: number
+          updated_at: string
+          weight: number
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          id: string
+          labels: Json
+          name: string
+          scale: number
+          updated_at?: string
+          weight: number
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          labels?: Json
+          name?: string
+          scale?: number
+          updated_at?: string
+          weight?: number
+        }
+        Relationships: []
+      }
+      features: {
+        Row: {
+          created_at: string
+          feature_id: string
+          id: string
+          name: string
+          notes: string | null
+          package_id: string
+          period: string
+          quantity: number
+          unit: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          feature_id: string
+          id?: string
+          name: string
+          notes?: string | null
+          package_id: string
+          period: string
+          quantity: number
+          unit: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          feature_id?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          package_id?: string
+          period?: string
+          quantity?: number
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "features_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       offers: {
         Row: {
           assessment_data: Json | null
@@ -49,6 +129,45 @@ export type Database = {
           pricing_data?: Json
           service_units?: Json
           title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      packages: {
+        Row: {
+          created_at: string
+          id: string
+          min_monthly_fee: number
+          name: string
+          price_per_100: number
+          price_per_10k: number
+          price_per_500: number
+          recommended: boolean
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          min_monthly_fee: number
+          name: string
+          price_per_100: number
+          price_per_10k: number
+          price_per_500: number
+          recommended?: boolean
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          min_monthly_fee?: number
+          name?: string
+          price_per_100?: number
+          price_per_10k?: number
+          price_per_500?: number
+          recommended?: boolean
+          status?: string
           updated_at?: string
         }
         Relationships: []
@@ -89,6 +208,51 @@ export type Database = {
           title?: string
           updated_at?: string
           variable_config?: Json | null
+        }
+        Relationships: []
+      }
+      settings: {
+        Row: {
+          company_name: string
+          created_at: string
+          currency_code: string
+          currency_name: string
+          currency_symbol: string
+          id: string
+          logo_url: string | null
+          max_complexity_impact: number
+          min_complexity_impact: number
+          pdf_footer: string
+          updated_at: string
+          yearly_discount: number
+        }
+        Insert: {
+          company_name?: string
+          created_at?: string
+          currency_code?: string
+          currency_name?: string
+          currency_symbol?: string
+          id?: string
+          logo_url?: string | null
+          max_complexity_impact?: number
+          min_complexity_impact?: number
+          pdf_footer?: string
+          updated_at?: string
+          yearly_discount?: number
+        }
+        Update: {
+          company_name?: string
+          created_at?: string
+          currency_code?: string
+          currency_name?: string
+          currency_symbol?: string
+          id?: string
+          logo_url?: string | null
+          max_complexity_impact?: number
+          min_complexity_impact?: number
+          pdf_footer?: string
+          updated_at?: string
+          yearly_discount?: number
         }
         Relationships: []
       }
