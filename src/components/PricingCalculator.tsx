@@ -118,6 +118,79 @@ export function PricingCalculator() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+              {/* Package Comparison & Change Option */}
+              <div className="bg-muted p-6 rounded-lg">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold text-lg">Your Selected Package</h3>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleBackToPackages}
+                  >
+                    Choose Different Package
+                  </Button>
+                </div>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <h4 className="font-medium text-primary mb-3">✓ What's Included in {selectedPkg.name}</h4>
+                    <ul className="space-y-2">
+                      {selectedPkg.features.map((feature) => (
+                        <li key={feature.id} className="flex items-center gap-2 text-sm">
+                          <Badge variant="secondary" className="text-xs">
+                            {feature.quantity} {feature.unit}
+                            {feature.period !== 'none' && `/${feature.period}`}
+                          </Badge>
+                          <span>{feature.name}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  
+                  {!selectedPkg.recommended && (
+                    <div>
+                      <h4 className="font-medium text-muted-foreground mb-3">⚠ Not Included (Available in Premium+)</h4>
+                      <ul className="space-y-2">
+                        {(() => {
+                          const premiumPackage = seedPackages.find(p => p.recommended);
+                          const enterprisePackage = seedPackages.find(p => p.name.toLowerCase() === 'enterprise');
+                          const allHigherFeatures = [...(premiumPackage?.features || []), ...(enterprisePackage?.features || [])];
+                          const currentFeatureNames = selectedPkg.features.map(f => f.name);
+                          const excludedFeatures = allHigherFeatures.filter(f => !currentFeatureNames.includes(f.name));
+                          const uniqueExcluded = excludedFeatures.filter((f, index, self) => 
+                            index === self.findIndex(feat => feat.name === f.name)
+                          );
+                          
+                          return uniqueExcluded.slice(0, 5).map((feature) => (
+                            <li key={feature.id} className="flex items-center gap-2 text-sm text-muted-foreground">
+                              <Badge variant="outline" className="text-xs">
+                                {feature.quantity} {feature.unit}
+                                {feature.period !== 'none' && `/${feature.period}`}
+                              </Badge>
+                              <span>{feature.name}</span>
+                            </li>
+                          ));
+                        })()}
+                      </ul>
+                      {(() => {
+                        const premiumPackage = seedPackages.find(p => p.recommended);
+                        const enterprisePackage = seedPackages.find(p => p.name.toLowerCase() === 'enterprise');
+                        const allHigherFeatures = [...(premiumPackage?.features || []), ...(enterprisePackage?.features || [])];
+                        const currentFeatureNames = selectedPkg.features.map(f => f.name);
+                        const excludedFeatures = allHigherFeatures.filter(f => !currentFeatureNames.includes(f.name));
+                        const uniqueExcluded = excludedFeatures.filter((f, index, self) => 
+                          index === self.findIndex(feat => feat.name === f.name)
+                        );
+                        
+                        return uniqueExcluded.length > 5 && (
+                          <p className="text-xs text-muted-foreground italic mt-2">
+                            +{uniqueExcluded.length - 5} more features available in higher tiers
+                          </p>
+                        );
+                      })()}
+                    </div>
+                  )}
+                </div>
+              </div>
               {/* Price Breakdown */}
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-4">
