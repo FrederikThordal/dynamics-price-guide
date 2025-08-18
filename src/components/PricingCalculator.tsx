@@ -9,11 +9,13 @@ import { Badge } from "@/components/ui/badge";
 import { PackageCard } from "./PackageCard";
 import { seedPackages, seedComplexityFactors } from "@/data/seedData";
 import { calculateFinalPricing, formatCurrency } from "@/utils/pricingCalculator";
-import { Users, Calculator, Zap, Download, Share2 } from "lucide-react";
+import { UserAssessment } from "./UserAssessment";
+import { Users, Calculator, Zap, Download, Share2, ArrowLeft } from "lucide-react";
+import { UserAssessment as UserAssessmentType } from "@/types/pricing";
 
 export function PricingCalculator() {
+  const [assessment, setAssessment] = useState<UserAssessmentType | null>(null);
   const [selectedPackage, setSelectedPackage] = useState(seedPackages[1].id); // Premium by default
-  const [userCount, setUserCount] = useState(1000);
   const [complexityScores, setComplexityScores] = useState<Record<string, number>>({});
   const [showResults, setShowResults] = useState(false);
   const [showYearly, setShowYearly] = useState(false);
@@ -21,13 +23,15 @@ export function PricingCalculator() {
   const selectedPkg = seedPackages.find(pkg => pkg.id === selectedPackage)!;
   
   const calculation = useMemo(() => 
-    calculateFinalPricing(userCount, selectedPkg, complexityScores, seedComplexityFactors),
-    [userCount, selectedPkg, complexityScores]
+    assessment ? calculateFinalPricing(assessment.userCount, selectedPkg, complexityScores, seedComplexityFactors) : null,
+    [assessment, selectedPkg, complexityScores]
   );
 
   const handleUserCountChange = (value: string) => {
     const num = parseInt(value) || 0;
-    setUserCount(Math.max(0, num));
+    if (assessment) {
+      setAssessment({ ...assessment, userCount: Math.max(1, num) });
+    }
   };
 
   const handleComplexityScore = (factorId: string, score: number) => {
@@ -38,6 +42,7 @@ export function PricingCalculator() {
   };
 
   const getTierDescription = () => {
+    if (!calculation) return '';
     if (calculation.tier === 'tier1') {
       return `≤1,000 users (billed in steps of ${calculation.stepSize})`;
     } else if (calculation.tier === 'tier2') {
@@ -47,16 +52,37 @@ export function PricingCalculator() {
     }
   };
 
+  const formatPrice = (amount: number) => {
+    return assessment ? formatCurrency(amount, assessment.currency.code) : formatCurrency(amount);
+  };
+
+  // Show user assessment if not completed
+  if (!assessment) {
+    return <UserAssessment onComplete={setAssessment} />;
+  }
+
+  if (!calculation) return null;
+
   return (
     <div className="min-h-screen bg-gradient-hero">
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
-        <div className="text-center mb-12">
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <Button
+              variant="ghost"
+              onClick={() => setAssessment(null)}
+              className="gap-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Change Assessment
+            </Button>
+          </div>
           <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Dynamics 365 Solutions Pricing
+            Choose Your Package
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Calculate your custom pricing based on user count and solution complexity
+            Based on {assessment.userCount.toLocaleString()} users • Pricing in {assessment.currency.name}
           </p>
         </div>
 
@@ -98,19 +124,19 @@ export function PricingCalculator() {
                     <Input
                       id="userCount"
                       type="number"
-                      value={userCount}
+                      value={assessment.userCount}
                       onChange={(e) => handleUserCountChange(e.target.value)}
                       placeholder="Enter number of users"
                       className="text-center text-lg"
-                      min="0"
+                      min="1"
                     />
                   </div>
                   
                   <div className="space-y-4">
                     <Label>Adjust with slider:</Label>
                     <Slider
-                      value={[userCount]}
-                      onValueChange={(value) => setUserCount(value[0])}
+                      value={[assessment.userCount]}
+                      onValueChange={(value) => setAssessment({ ...assessment, userCount: value[0] })}
                       max={50000}
                       min={1}
                       step={calculation.tier === 'tier1' ? 100 : calculation.tier === 'tier2' ? 500 : 10000}
@@ -122,10 +148,10 @@ export function PricingCalculator() {
                     </div>
                   </div>
 
-                  {userCount !== calculation.billableUsers && (
+                  {assessment.userCount !== calculation.billableUsers && (
                     <div className="bg-accent p-4 rounded-lg">
                       <p className="text-sm text-accent-foreground">
-                        <strong>Billing Note:</strong> You entered {userCount.toLocaleString()} users → 
+                        <strong>Billing Note:</strong> You entered {assessment.userCount.toLocaleString()} users → 
                         billed at {calculation.billableUsers.toLocaleString()} users ({getTierDescription()})
                       </p>
                     </div>
@@ -241,20 +267,20 @@ export function PricingCalculator() {
                     <div className="space-y-2">
                       <div className="flex justify-between">
                         <span>Base Price:</span>
-                        <span className="font-medium">{formatCurrency(calculation.basePrice)}/month</span>
+                        <span className="font-medium">{formatPrice(calculation.basePrice)}/month</span>
                       </div>
                       {calculation.complexityImpact > 0 && (
                         <div className="flex justify-between">
                           <span>Complexity Uplift ({calculation.complexityImpact.toFixed(1)}%):</span>
                           <span className="font-medium">
-                            +{formatCurrency(calculation.finalMonthlyPrice - calculation.basePrice)}/month
+                            +{formatPrice(calculation.finalMonthlyPrice - calculation.basePrice)}/month
                           </span>
                         </div>
                       )}
                       <hr className="my-2" />
                       <div className="flex justify-between text-lg font-bold">
                         <span>Monthly Total:</span>
-                        <span className="text-primary">{formatCurrency(calculation.finalMonthlyPrice)}</span>
+                        <span className="text-primary">{formatPrice(calculation.finalMonthlyPrice)}</span>
                       </div>
                     </div>
                   </div>
@@ -277,14 +303,14 @@ export function PricingCalculator() {
                           {showYearly ? "Annual Price (10% discount)" : "Monthly Price"}
                         </p>
                         <p className="text-3xl font-bold">
-                          {formatCurrency(showYearly ? calculation.finalYearlyPrice : calculation.finalMonthlyPrice)}
+                          {formatPrice(showYearly ? calculation.finalYearlyPrice : calculation.finalMonthlyPrice)}
                           <span className="text-lg font-normal">
                             /{showYearly ? "year" : "month"}
                           </span>
                         </p>
                         {showYearly && (
                           <p className="text-sm opacity-90 mt-1">
-                            Save {formatCurrency(calculation.finalMonthlyPrice * 12 - calculation.finalYearlyPrice)} annually
+                            Save {formatPrice(calculation.finalMonthlyPrice * 12 - calculation.finalYearlyPrice)} annually
                           </p>
                         )}
                       </div>

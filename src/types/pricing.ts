@@ -40,12 +40,23 @@ export interface PricingCalculation {
   finalYearlyPrice: number;
 }
 
+export interface Currency {
+  code: string;
+  symbol: string;
+  name: string;
+}
+
 export interface Settings {
-  currency: string;
+  currency: Currency;
   yearlyDiscount: number; // percentage
   minComplexityImpact: number;
   maxComplexityImpact: number;
   logoUrl?: string;
   companyName: string;
   pdfFooter: string;
+}
+
+export interface UserAssessment {
+  userCount: number;
+  currency: Currency;
 }

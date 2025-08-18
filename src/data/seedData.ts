@@ -1,4 +1,12 @@
-import { Package, ComplexityFactor, Settings } from "@/types/pricing";
+import { Package, ComplexityFactor, Settings, Currency } from "@/types/pricing";
+
+export const supportedCurrencies: Currency[] = [
+  { code: 'USD', symbol: '$', name: 'US Dollar' },
+  { code: 'GBP', symbol: '£', name: 'British Pound' },
+  { code: 'DKK', symbol: 'kr', name: 'Danish Kroner' },
+  { code: 'SEK', symbol: 'kr', name: 'Swedish Kroner' },
+  { code: 'NOK', symbol: 'kr', name: 'Norwegian Kroner' }
+];
 
 export const seedPackages: Package[] = [
   {
@@ -203,7 +211,7 @@ export const seedComplexityFactors: ComplexityFactor[] = [
 ];
 
 export const seedSettings: Settings = {
-  currency: "USD",
+  currency: supportedCurrencies[0], // USD
   yearlyDiscount: 10, // 10% discount for yearly
   minComplexityImpact: 0,
   maxComplexityImpact: 50,

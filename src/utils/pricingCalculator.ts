@@ -1,4 +1,5 @@
 import { Package, ComplexityFactor, PricingCalculation, Settings } from "@/types/pricing";
+import { supportedCurrencies } from "@/data/seedData";
 
 export function calculateBillableUsers(userCount: number): { 
   billableUsers: number; 
@@ -48,7 +49,7 @@ export function calculateComplexityScore(
   userScores: Record<string, number>
 ): { score: number; impact: number; settings: Settings } {
   const settings: Settings = {
-    currency: "USD",
+    currency: supportedCurrencies[0], // USD
     yearlyDiscount: 10,
     minComplexityImpact: 0,
     maxComplexityImpact: 50,
@@ -103,11 +104,19 @@ export function calculateFinalPricing(
   };
 }
 
-export function formatCurrency(amount: number, currency: string = 'USD'): string {
-  return new Intl.NumberFormat('en-US', {
+export function formatCurrency(amount: number, currencyCode: string = 'USD'): string {
+  const localeMap: Record<string, string> = {
+    'USD': 'en-US',
+    'GBP': 'en-GB', 
+    'DKK': 'da-DK',
+    'SEK': 'sv-SE',
+    'NOK': 'nb-NO'
+  };
+
+  return new Intl.NumberFormat(localeMap[currencyCode] || 'en-US', {
     style: 'currency',
-    currency,
+    currency: currencyCode,
     minimumFractionDigits: 0,
-    maximumFractionDigits: 0
+    maximumFractionDigits: 0,
   }).format(amount);
 }
