@@ -80,8 +80,10 @@ export type Database = {
       features: {
         Row: {
           created_at: string
+          dynamic_formula: string | null
           feature_id: string
           id: string
+          is_dynamic: boolean | null
           name: string
           notes: string | null
           package_id: string
@@ -92,8 +94,10 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          dynamic_formula?: string | null
           feature_id: string
           id?: string
+          is_dynamic?: boolean | null
           name: string
           notes?: string | null
           package_id: string
@@ -104,8 +108,10 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          dynamic_formula?: string | null
           feature_id?: string
           id?: string
+          is_dynamic?: boolean | null
           name?: string
           notes?: string | null
           package_id?: string
@@ -383,6 +389,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      calculate_dynamic_feature_quantity: {
+        Args: { formula: string; monthly_cost?: number; user_count: number }
+        Returns: number
+      }
       get_public_pricing_data: {
         Args: Record<PropertyKey, never>
         Returns: Json
