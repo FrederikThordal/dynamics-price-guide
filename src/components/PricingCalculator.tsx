@@ -10,13 +10,15 @@ import { PackageCard } from "./PackageCard";
 import { seedPackages, seedComplexityFactors } from "@/data/seedData";
 import { calculateFinalPricing, formatCurrency } from "@/utils/pricingCalculator";
 import { UserAssessment } from "./UserAssessment";
+import { ComplexityAssessment } from "./ComplexityAssessment";
 import { Users, Calculator, Zap, Download, Share2, ArrowLeft } from "lucide-react";
 import { UserAssessment as UserAssessmentType } from "@/types/pricing";
 
 export function PricingCalculator() {
   const [assessment, setAssessment] = useState<UserAssessmentType | null>(null);
-  const [selectedPackage, setSelectedPackage] = useState(seedPackages[1].id); // Premium by default
   const [complexityScores, setComplexityScores] = useState<Record<string, number>>({});
+  const [complexityCompleted, setComplexityCompleted] = useState(false);
+  const [selectedPackage, setSelectedPackage] = useState(seedPackages[1].id); // Premium by default
   const [showResults, setShowResults] = useState(false);
   const [showYearly, setShowYearly] = useState(false);
 
@@ -41,6 +43,15 @@ export function PricingCalculator() {
     }));
   };
 
+  const handleComplexityComplete = () => {
+    setComplexityCompleted(true);
+  };
+
+  const handleBackToComplexity = () => {
+    setComplexityCompleted(false);
+    setShowResults(false);
+  };
+
   const getTierDescription = () => {
     if (!calculation) return '';
     if (calculation.tier === 'tier1') {
@@ -61,6 +72,19 @@ export function PricingCalculator() {
     return <UserAssessment onComplete={setAssessment} />;
   }
 
+  // Show complexity assessment if not completed
+  if (!complexityCompleted) {
+    return (
+      <ComplexityAssessment
+        assessment={assessment}
+        complexityScores={complexityScores}
+        onScoreChange={handleComplexityScore}
+        onComplete={handleComplexityComplete}
+        onBack={() => setAssessment(null)}
+      />
+    );
+  }
+
   if (!calculation) return null;
 
   return (
@@ -71,18 +95,18 @@ export function PricingCalculator() {
           <div className="flex items-center justify-center gap-2 mb-4">
             <Button
               variant="ghost"
-              onClick={() => setAssessment(null)}
+              onClick={handleBackToComplexity}
               className="gap-2"
             >
               <ArrowLeft className="h-4 w-4" />
-              Change Assessment
+              Back to Complexity
             </Button>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
             Choose Your Package
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Based on {assessment.userCount.toLocaleString()} users • Pricing in {assessment.currency.name}
+            Based on {assessment.userCount.toLocaleString()} users • {assessment.currency.name} • Complexity assessed
           </p>
         </div>
 
@@ -160,66 +184,43 @@ export function PricingCalculator() {
               </Card>
             </section>
 
-            {/* Complexity Factors */}
+            {/* Complexity Summary */}
             <section>
-              <Card className="max-w-3xl mx-auto shadow-card">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+              <Card className="max-w-2xl mx-auto shadow-card">
+                <CardHeader className="text-center">
+                  <CardTitle className="flex items-center justify-center gap-2">
                     <Calculator className="h-5 w-5 text-primary" />
-                    Complexity Assessment (Optional)
+                    Complexity Summary
                   </CardTitle>
                   <CardDescription>
-                    Help us understand your solution complexity for accurate pricing
+                    Your complexity assessment results
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <Accordion type="single" collapsible>
-                    <AccordionItem value="complexity">
-                      <AccordionTrigger>
-                        Complexity Factors 
-                        {Object.keys(complexityScores).length > 0 && (
-                          <Badge variant="secondary" className="ml-2">
-                            {Object.keys(complexityScores).length} completed
-                          </Badge>
-                        )}
-                      </AccordionTrigger>
-                      <AccordionContent>
-                        <div className="space-y-6">
-                          {seedComplexityFactors.map((factor) => (
-                            <div key={factor.id} className="space-y-3">
-                              <div>
-                                <h4 className="font-medium">{factor.name}</h4>
-                                <p className="text-sm text-muted-foreground">{factor.description}</p>
-                              </div>
-                              
-                              <div className="space-y-2">
-                                <Slider
-                                  value={[complexityScores[factor.id] || 0]}
-                                  onValueChange={(value) => handleComplexityScore(factor.id, value[0])}
-                                  max={factor.scale}
-                                  min={0}
-                                  step={1}
-                                  className="w-full"
-                                />
-                                <div className="flex justify-between text-xs text-muted-foreground">
-                                  {factor.labels.map((label, index) => (
-                                    <span key={index} className="text-center flex-1">
-                                      {label}
-                                    </span>
-                                  ))}
-                                </div>
-                                {complexityScores[factor.id] !== undefined && (
-                                  <p className="text-sm font-medium text-primary">
-                                    Selected: {factor.labels[complexityScores[factor.id]]}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          ))}
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4 text-center">
+                    <div className="bg-accent p-4 rounded-lg">
+                      <p className="text-2xl font-bold text-primary">{calculation.complexityScore.toFixed(1)}%</p>
+                      <p className="text-sm text-muted-foreground">Complexity Score</p>
+                    </div>
+                    <div className="bg-accent p-4 rounded-lg">
+                      <p className="text-2xl font-bold text-primary">+{calculation.complexityImpact.toFixed(1)}%</p>
+                      <p className="text-sm text-muted-foreground">Price Impact</p>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <h4 className="font-medium">Completed Assessments:</h4>
+                    {Object.entries(complexityScores).map(([factorId, score]) => {
+                      const factor = seedComplexityFactors.find(f => f.id === factorId);
+                      if (!factor) return null;
+                      return (
+                        <div key={factorId} className="flex justify-between items-center text-sm">
+                          <span>{factor.name}:</span>
+                          <Badge variant="secondary">{factor.labels[score]}</Badge>
                         </div>
-                      </AccordionContent>
-                    </AccordionItem>
-                  </Accordion>
+                      );
+                    })}
+                  </div>
                 </CardContent>
               </Card>
             </section>
@@ -242,10 +243,10 @@ export function PricingCalculator() {
             <div className="text-center">
               <Button
                 variant="outline"
-                onClick={() => setShowResults(false)}
+                onClick={handleBackToComplexity}
                 className="mb-6"
               >
-                ← Back to Configuration
+                ← Back to Complexity
               </Button>
             </div>
 
