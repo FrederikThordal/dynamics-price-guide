@@ -11,6 +11,8 @@ import { Separator } from "@/components/ui/separator";
 import { Plus, Trash2, Edit } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { PackageTiersAdmin } from "./PackageTiersAdmin";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface Package {
   id: string;
@@ -349,19 +351,25 @@ export const PackagesAdmin = () => {
 
         <div>
           {selectedPackage && (
-            <>
-              <div className="flex justify-between items-center mb-4">
-                <h4 className="font-medium">Features for {selectedPackage.name}</h4>
-                <Dialog open={isFeatureDialogOpen} onOpenChange={setIsFeatureDialogOpen}>
-                  <DialogTrigger asChild>
-                    <Button
-                      size="sm"
-                      onClick={() => setEditingFeature(null)}
-                    >
-                      <Plus className="mr-2 h-4 w-4" />
-                      Add Feature
-                    </Button>
-                  </DialogTrigger>
+            <Tabs defaultValue="features" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="features">Features</TabsTrigger>
+                <TabsTrigger value="pricing">Pricing Tiers</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="features" className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <h4 className="font-medium">Features for {selectedPackage.name}</h4>
+                  <Dialog open={isFeatureDialogOpen} onOpenChange={setIsFeatureDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button
+                        size="sm"
+                        onClick={() => setEditingFeature(null)}
+                      >
+                        <Plus className="mr-2 h-4 w-4" />
+                        Add Feature
+                      </Button>
+                    </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
                       <DialogTitle>{editingFeature ? 'Edit Feature' : 'Add Feature'}</DialogTitle>
@@ -432,45 +440,50 @@ export const PackagesAdmin = () => {
                         {editingFeature ? 'Update' : 'Add'} Feature
                       </Button>
                     </form>
-                  </DialogContent>
-                </Dialog>
-              </div>
-              <div className="space-y-2">
-                {features.map((feature) => (
-                  <Card key={feature.id}>
-                    <CardContent className="p-3">
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <h6 className="font-medium">{feature.name}</h6>
-                          <p className="text-sm text-muted-foreground">
-                            {feature.quantity} {feature.unit} / {feature.period}
-                          </p>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+                <div className="space-y-2">
+                  {features.map((feature) => (
+                    <Card key={feature.id}>
+                      <CardContent className="p-3">
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <h6 className="font-medium">{feature.name}</h6>
+                            <p className="text-sm text-muted-foreground">
+                              {feature.quantity} {feature.unit} / {feature.period}
+                            </p>
+                          </div>
+                          <div className="flex gap-1">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setEditingFeature(feature);
+                                setIsFeatureDialogOpen(true);
+                              }}
+                            >
+                              <Edit className="h-3 w-3" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => deleteFeatureMutation.mutate(feature.id)}
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </Button>
+                          </div>
                         </div>
-                        <div className="flex gap-1">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setEditingFeature(feature);
-                              setIsFeatureDialogOpen(true);
-                            }}
-                          >
-                            <Edit className="h-3 w-3" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => deleteFeatureMutation.mutate(feature.id)}
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="pricing">
+                <PackageTiersAdmin selectedPackageId={selectedPackage.id} />
+              </TabsContent>
+            </Tabs>
           )}
         </div>
       </div>

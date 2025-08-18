@@ -1,25 +1,53 @@
-import { Package, ComplexityFactor, PricingCalculation, Settings } from "@/types/pricing";
+import { Package, ComplexityFactor, PricingCalculation, Settings, PackageTier } from "@/types/pricing";
 
-export function calculateBillableUsers(userCount: number): { 
+export function calculateBillableUsers(userCount: number, packageTiers?: PackageTier[]): { 
   billableUsers: number; 
   tier: 'tier1' | 'tier2' | 'tier3';
   stepSize: number;
+  pricePerStep: number;
 } {
+  // Use custom tiers if available, otherwise fall back to default logic
+  if (packageTiers && packageTiers.length > 0) {
+    const sortedTiers = [...packageTiers].sort((a, b) => a.sortOrder - b.sortOrder);
+    
+    for (const tier of sortedTiers) {
+      const minUsers = tier.minUsers ?? 0;
+      const maxUsers = tier.maxUsers ?? Infinity;
+      
+      if (userCount >= minUsers && userCount <= maxUsers) {
+        const billableUsers = Math.ceil(userCount / tier.stepSize) * tier.stepSize;
+        // Map to legacy tier names based on typical ranges
+        let tierName: 'tier1' | 'tier2' | 'tier3';
+        if (maxUsers <= 1000) tierName = 'tier1';
+        else if (maxUsers <= 10000) tierName = 'tier2';
+        else tierName = 'tier3';
+        
+        return { 
+          billableUsers, 
+          tier: tierName, 
+          stepSize: tier.stepSize,
+          pricePerStep: tier.pricePerStep
+        };
+      }
+    }
+  }
+
+  // Fallback to original tiered logic
   if (userCount <= 1000) {
     // Tier 1: ≤1,000 → steps of 100
     const stepSize = 100;
     const billableUsers = Math.ceil(userCount / stepSize) * stepSize;
-    return { billableUsers, tier: 'tier1', stepSize };
+    return { billableUsers, tier: 'tier1', stepSize, pricePerStep: 0 }; // Legacy - pricePerStep needs to be set by caller
   } else if (userCount <= 10000) {
     // Tier 2: 1,001–10,000 → steps of 500
     const stepSize = 500;
     const billableUsers = Math.ceil(userCount / stepSize) * stepSize;
-    return { billableUsers, tier: 'tier2', stepSize };
+    return { billableUsers, tier: 'tier2', stepSize, pricePerStep: 0 };
   } else {
     // Tier 3: 10,001+ → steps of 10,000
     const stepSize = 10000;
     const billableUsers = Math.ceil(userCount / stepSize) * stepSize;
-    return { billableUsers, tier: 'tier3', stepSize };
+    return { billableUsers, tier: 'tier3', stepSize, pricePerStep: 0 };
   }
 }
 
@@ -27,16 +55,23 @@ export function calculateBasePrice(
   billableUsers: number, 
   tier: 'tier1' | 'tier2' | 'tier3',
   stepSize: number,
+  pricePerStep: number,
   pkg: Package
 ): number {
   let basePrice = 0;
   
-  if (tier === 'tier1') {
-    basePrice = (billableUsers / stepSize) * pkg.pricePer100;
-  } else if (tier === 'tier2') {
-    basePrice = (billableUsers / stepSize) * pkg.pricePer500;
+  // Use pricePerStep if available (from new tier system)
+  if (pricePerStep > 0) {
+    basePrice = (billableUsers / stepSize) * pricePerStep;
   } else {
-    basePrice = (billableUsers / stepSize) * pkg.pricePer10k;
+    // Fallback to old package pricing structure
+    if (tier === 'tier1') {
+      basePrice = (billableUsers / stepSize) * pkg.pricePer100;
+    } else if (tier === 'tier2') {
+      basePrice = (billableUsers / stepSize) * pkg.pricePer500;
+    } else {
+      basePrice = (billableUsers / stepSize) * pkg.pricePer10k;
+    }
   }
   
   // Enforce minimum monthly fee
@@ -76,8 +111,8 @@ export function calculateFinalPricing(
   complexityFactors: ComplexityFactor[],
   settings: Settings
 ): PricingCalculation {
-  const { billableUsers, tier, stepSize } = calculateBillableUsers(userCount);
-  const basePrice = calculateBasePrice(billableUsers, tier, stepSize, pkg);
+  const { billableUsers, tier, stepSize, pricePerStep } = calculateBillableUsers(userCount, pkg.tiers);
+  const basePrice = calculateBasePrice(billableUsers, tier, stepSize, pricePerStep, pkg);
   const { score: complexityScore, impact: complexityImpact } = 
     calculateComplexityScore(complexityFactors, complexityScores, settings);
   

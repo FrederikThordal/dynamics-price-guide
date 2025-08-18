@@ -133,6 +133,50 @@ export type Database = {
         }
         Relationships: []
       }
+      package_tiers: {
+        Row: {
+          created_at: string
+          id: string
+          max_users: number | null
+          min_users: number | null
+          package_id: string
+          price_per_step: number
+          sort_order: number
+          step_size: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          max_users?: number | null
+          min_users?: number | null
+          package_id: string
+          price_per_step: number
+          sort_order?: number
+          step_size: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          max_users?: number | null
+          min_users?: number | null
+          package_id?: string
+          price_per_step?: number
+          sort_order?: number
+          step_size?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "package_tiers_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       packages: {
         Row: {
           created_at: string

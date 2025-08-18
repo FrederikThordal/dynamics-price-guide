@@ -8,6 +8,17 @@ export interface Package {
   pricePer10k: number;
   features: Feature[];
   status: 'active' | 'hidden';
+  tiers?: PackageTier[];
+}
+
+export interface PackageTier {
+  id: string;
+  packageId: string;
+  minUsers?: number;
+  maxUsers?: number;
+  stepSize: number;
+  pricePerStep: number;
+  sortOrder: number;
 }
 
 export interface Feature {

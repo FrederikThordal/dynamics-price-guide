@@ -20,6 +20,13 @@ export const usePricingData = () => {
       
       if (featuresError) throw featuresError;
 
+      const { data: tiersData, error: tiersError } = await supabase
+        .from('package_tiers')
+        .select('*')
+        .order('sort_order');
+      
+      if (tiersError) throw tiersError;
+
       // Group features by package_id
       const featuresByPackage = featuresData.reduce((acc, feature) => {
         if (!acc[feature.package_id]) {
@@ -36,7 +43,24 @@ export const usePricingData = () => {
         return acc;
       }, {} as Record<string, any[]>);
 
-      // Combine packages with their features
+      // Group tiers by package_id
+      const tiersByPackage = tiersData.reduce((acc, tier) => {
+        if (!acc[tier.package_id]) {
+          acc[tier.package_id] = [];
+        }
+        acc[tier.package_id].push({
+          id: tier.id,
+          packageId: tier.package_id,
+          minUsers: tier.min_users,
+          maxUsers: tier.max_users,
+          stepSize: tier.step_size,
+          pricePerStep: tier.price_per_step,
+          sortOrder: tier.sort_order
+        });
+        return acc;
+      }, {} as Record<string, any[]>);
+
+      // Combine packages with their features and tiers
       return packagesData.map(pkg => ({
         id: pkg.id,
         name: pkg.name,
@@ -46,7 +70,8 @@ export const usePricingData = () => {
         pricePer500: pkg.price_per_500,
         pricePer10k: pkg.price_per_10k,
         status: pkg.status as 'active' | 'hidden',
-        features: featuresByPackage[pkg.id] || []
+        features: featuresByPackage[pkg.id] || [],
+        tiers: tiersByPackage[pkg.id] || []
       })) as Package[];
     }
   });
