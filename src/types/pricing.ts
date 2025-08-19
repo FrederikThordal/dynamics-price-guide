@@ -3,9 +3,10 @@ export interface Package {
   name: string;
   recommended: boolean;
   minMonthlyFee: number;
-  pricePer100: number;
-  pricePer500: number;
-  pricePer10k: number;
+  pricePer10: number;    // for 0-100 users (steps of 10)
+  pricePer50: number;    // for 101-1,000 users (steps of 50)
+  pricePer100: number;   // for 1,001-10,000 users (steps of 100)
+  pricePer10k: number;   // for 10,001+ users (steps of 10,000)
   features: Feature[];
   status: 'active' | 'hidden';
   tiers?: PackageTier[];

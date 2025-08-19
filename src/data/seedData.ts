@@ -14,8 +14,9 @@ export const seedPackages: Package[] = [
     name: "Basic",
     recommended: false,
     minMonthlyFee: 13500,
-    pricePer100: 2500,
-    pricePer500: 10000,
+    pricePer10: 250,        // 2500/10 = 250 per 10-user step
+    pricePer50: 1000,       // 10000/10 = 1000 per 50-user step
+    pricePer100: 2500,      // keeping original
     pricePer10k: 150000,
     status: "active",
     features: [
@@ -47,8 +48,9 @@ export const seedPackages: Package[] = [
     name: "Premium",
     recommended: true,
     minMonthlyFee: 32650,
-    pricePer100: 5000,
-    pricePer500: 20000,
+    pricePer10: 500,        // 5000/10 = 500 per 10-user step
+    pricePer50: 2000,       // 20000/10 = 2000 per 50-user step
+    pricePer100: 5000,      // keeping original
     pricePer10k: 300000,
     status: "active",
     features: [
@@ -94,8 +96,9 @@ export const seedPackages: Package[] = [
     name: "Enterprise",
     recommended: false,
     minMonthlyFee: 75048,
-    pricePer100: 9000,
-    pricePer500: 36000,
+    pricePer10: 900,        // 9000/10 = 900 per 10-user step
+    pricePer50: 3600,       // 36000/10 = 3600 per 50-user step
+    pricePer100: 9000,      // keeping original
     pricePer10k: 520000,
     status: "active",
     features: [

@@ -71,13 +71,19 @@ export function calculateBasePrice(
   if (pricePerStep > 0) {
     basePrice = (billableUsers / stepSize) * pricePerStep;
   } else {
-    // Fallback to old package pricing structure (derive per-user price from legacy step prices)
-    if (tier === 'tier1') {
-      basePrice = billableUsers * (pkg.pricePer100 / 100);
-    } else if (tier === 'tier2') {
-      basePrice = billableUsers * (pkg.pricePer500 / 500);
+    // Use the appropriate pricing based on user count and step size
+    if (billableUsers <= 100) {
+      // 0-100 users: steps of 10, use pricePer10
+      basePrice = (billableUsers / 10) * pkg.pricePer10;
+    } else if (billableUsers <= 1000) {
+      // 101-1,000 users: steps of 50, use pricePer50
+      basePrice = (billableUsers / 50) * pkg.pricePer50;
+    } else if (billableUsers <= 10000) {
+      // 1,001-10,000 users: steps of 100, use pricePer100
+      basePrice = (billableUsers / 100) * pkg.pricePer100;
     } else {
-      basePrice = billableUsers * (pkg.pricePer10k / 10000);
+      // 10,001+ users: steps of 10,000, use pricePer10k
+      basePrice = (billableUsers / 10000) * pkg.pricePer10k;
     }
   }
   
