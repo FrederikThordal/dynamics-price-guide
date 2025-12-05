@@ -177,7 +177,7 @@ export default function Auth() {
             to="/" 
             className="text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
-            ← Back to Pricing Calculator
+            ← Return to Pricing Calculator
           </Link>
         </div>
       </div>

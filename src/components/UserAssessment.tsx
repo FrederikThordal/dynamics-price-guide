@@ -38,9 +38,9 @@ export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessme
 
   const getTierDescription = (count: number) => {
     if (count <= 1000) {
-      return "Small Business (≤1,000 users)";
+      return "Small Organisation (≤1,000 users)";
     } else if (count <= 10000) {
-      return "Medium Business (1,001-10,000 users)";
+      return "Medium Organisation (1,001–10,000 users)";
     } else {
       return "Enterprise (10,001+ users)";
     }
@@ -51,10 +51,10 @@ export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessme
       <div className="container mx-auto px-4 py-8">
         <div className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Let's Start Your Assessment
+            Let's Begin Your Assessment
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Help us understand your needs to provide accurate Dynamics 365 solution pricing
+            Help us understand your requirements to provide accurate Dynamics 365 solution pricing
           </p>
         </div>
 
@@ -65,7 +65,7 @@ export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessme
               Basic Information
             </CardTitle>
             <CardDescription>
-              Tell us about your organization size and preferred currency
+              Tell us about your organisation size and preferred currency
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-8">
@@ -95,7 +95,7 @@ export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessme
             {/* User Count */}
             <div className="space-y-4">
               <Label htmlFor="userCount" className="text-base font-medium">
-                Number of Users in Your Organization
+                Number of Users in Your Organisation
               </Label>
               <Input
                 id="userCount"
@@ -126,7 +126,7 @@ export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessme
               {/* Tier Indicator */}
               <div className="bg-accent p-4 rounded-lg text-center">
                 <p className="text-sm text-accent-foreground">
-                  <strong>Organization Size:</strong> {getTierDescription(userCount)}
+                  <strong>Organisation Size:</strong> {getTierDescription(userCount)}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   {userCount.toLocaleString()} users • Pricing in {selectedCurrency.name}

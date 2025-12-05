@@ -146,7 +146,7 @@ export const seedPackages: Package[] = [
       },
       {
         id: "license-optimization",
-        name: "License Optimization",
+        name: "Licence Optimisation",
         quantity: 30,
         unit: "processes",
         period: "none"
@@ -168,7 +168,7 @@ export const seedComplexityFactors: ComplexityFactor[] = [
     name: "Timezones",
     scale: 5,
     weight: 0.15,
-    description: "Number of timezones your organization operates across",
+    description: "Number of timezones your organisation operates across",
     labels: ["Single timezone", "2 timezones", "3 timezones", "4 timezones", "5+ timezones"]
   },
   {
@@ -185,7 +185,7 @@ export const seedComplexityFactors: ComplexityFactor[] = [
     scale: 5,
     weight: 0.2,
     description: "Number of separate business entities or subsidiaries",
-    labels: ["1 entity", "2-3 entities", "4-6 entities", "7-10 entities", "10+ entities"]
+    labels: ["1 entity", "2–3 entities", "4–6 entities", "7–10 entities", "10+ entities"]
   },
   {
     id: "integrations",
@@ -208,8 +208,8 @@ export const seedComplexityFactors: ComplexityFactor[] = [
     name: "Digital Maturity",
     scale: 5,
     weight: 0.15,
-    description: "Organization's digital transformation maturity level",
-    labels: ["Beginning", "Developing", "Defined", "Managed", "Optimized"]
+    description: "Organisation's digital transformation maturity level",
+    labels: ["Beginning", "Developing", "Defined", "Managed", "Optimised"]
   }
 ];
 

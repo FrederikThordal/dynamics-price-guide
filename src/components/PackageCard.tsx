@@ -110,7 +110,7 @@ export function PackageCard({
         <div className="space-y-2">
           <h4 className="font-semibold text-lg">{pkg.name} Package</h4>
           <p className="text-sm text-muted-foreground">
-            {pkg.recommended ? "Our most popular choice" : "Professional solution for your needs"}
+            {pkg.recommended ? "Our most popular choice" : "Professional solution for your requirements"}
           </p>
         </div>
         {packageDetails}
