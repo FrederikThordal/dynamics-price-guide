@@ -36,15 +36,6 @@ export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessme
     });
   };
 
-  const getTierDescription = (count: number) => {
-    if (count <= 1000) {
-      return "Small Organisation (≤1,000 users)";
-    } else if (count <= 10000) {
-      return "Medium Organisation (1,001–10,000 users)";
-    } else {
-      return "Enterprise (10,001+ users)";
-    }
-  };
 
   return (
     <div className="min-h-screen bg-gradient-hero flex items-center justify-center">
@@ -112,23 +103,20 @@ export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessme
                 <Slider
                   value={[userCount]}
                   onValueChange={(value) => setUserCount(value[0])}
-                  max={50000}
+                  max={1000}
                   min={1}
-                  step={userCount <= 1000 ? 100 : userCount <= 10000 ? 500 : 1000}
+                  step={userCount <= 100 ? 10 : 50}
                   className="w-full"
                 />
                 <div className="flex justify-between text-sm text-muted-foreground">
                   <span>1</span>
-                  <span>50,000+</span>
+                  <span>1,000+</span>
                 </div>
               </div>
 
-              {/* Tier Indicator */}
+              {/* User Count Indicator */}
               <div className="bg-accent p-4 rounded-lg text-center">
                 <p className="text-sm text-accent-foreground">
-                  <strong>Organisation Size:</strong> {getTierDescription(userCount)}
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
                   {userCount.toLocaleString()} users • Pricing in {selectedCurrency.name}
                 </p>
               </div>
