@@ -130,7 +130,7 @@ export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessme
                 onClick={handleContinue}
                 className="w-full gap-2"
               >
-                Continue to Package Selection
+                Continue to the next step
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
