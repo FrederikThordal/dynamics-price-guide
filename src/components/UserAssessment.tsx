@@ -45,7 +45,7 @@ export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessme
             Let's Begin Your Assessment
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Help us understand your requirements to provide accurate Dynamics 365 solution pricing
+            Help us understand the basics of your organisation so we can build an accurate benchmark and indicative cost range
           </p>
         </div>
 
