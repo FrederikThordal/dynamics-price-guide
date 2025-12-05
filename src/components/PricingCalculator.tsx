@@ -7,12 +7,14 @@ import { usePricingData } from "@/hooks/usePricingData";
 import { UserAssessment } from "./UserAssessment";
 import { ComplexityAssessment } from "./ComplexityAssessment";
 import { PackageSelection } from "./PackageSelection";
+import { BusinessFocusAssessment, BusinessFocus } from "./BusinessFocusAssessment";
 import { Download, Share2, ArrowLeft } from "lucide-react";
 import { UserAssessment as UserAssessmentType } from "@/types/pricing";
 
 export function PricingCalculator() {
   const { packages, complexityFactors, settings, supportedCurrencies, convertCurrency, isLoading } = usePricingData();
   const [assessment, setAssessment] = useState<UserAssessmentType | null>(null);
+  const [businessFocus, setBusinessFocus] = useState<BusinessFocus | null>(null);
   const [complexityScores, setComplexityScores] = useState<Record<string, number>>({});
   const [complexityCompleted, setComplexityCompleted] = useState(false);
   const [packageSelected, setPackageSelected] = useState(false);
@@ -83,6 +85,16 @@ export function PricingCalculator() {
     return <UserAssessment onComplete={setAssessment} supportedCurrencies={supportedCurrencies} />;
   }
 
+  // Show business focus selection if not completed
+  if (!businessFocus) {
+    return (
+      <BusinessFocusAssessment
+        onSelect={setBusinessFocus}
+        onBack={() => setAssessment(null)}
+      />
+    );
+  }
+
   // Show complexity assessment if not completed
   if (!complexityCompleted) {
     return (
@@ -92,7 +104,7 @@ export function PricingCalculator() {
         complexityScores={complexityScores}
         onScoreChange={handleComplexityScore}
         onComplete={handleComplexityComplete}
-        onBack={() => setAssessment(null)}
+        onBack={() => setBusinessFocus(null)}
       />
     );
   }
