@@ -67,7 +67,7 @@ export function ComplexityAssessment({
               </Badge>
             </CardTitle>
             <CardDescription>
-              Rate each factor based on your organization's needs. Complete at least {Math.ceil(totalFactors / 2)} factors to continue.
+              Rate each factor based on your organisation's requirements. Complete at least {Math.ceil(totalFactors / 2)} factors to continue.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-8">

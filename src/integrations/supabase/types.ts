@@ -393,10 +393,7 @@ export type Database = {
         Args: { formula: string; monthly_cost?: number; user_count: number }
         Returns: number
       }
-      get_public_pricing_data: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
+      get_public_pricing_data: { Args: never; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -404,10 +401,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
+      is_admin: { Args: never; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"
