@@ -7,6 +7,7 @@ import { usePricingData } from "@/hooks/usePricingData";
 import { UserAssessment } from "./UserAssessment";
 import { ComplexityAssessment } from "./ComplexityAssessment";
 import { BusinessFocusAssessment, BusinessFocus } from "./BusinessFocusAssessment";
+import { MaturityRecommendations } from "./MaturityRecommendations";
 import { Download, Share2, ArrowLeft } from "lucide-react";
 import { UserAssessment as UserAssessmentType } from "@/types/pricing";
 
@@ -128,6 +129,9 @@ export function PricingCalculator() {
               Back to Business Focus
             </Button>
           </div>
+
+          {/* Maturity Recommendations - Displayed first */}
+          <MaturityRecommendations businessFocus={businessFocus} />
 
           {/* Price Summary */}
           <Card className="max-w-4xl mx-auto shadow-elevated">
