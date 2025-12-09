@@ -80,7 +80,6 @@ export function ComplexityAssessment({
                 </div>
                 
                 <div className="space-y-3">
-                  <Label htmlFor={factor.id}>Select your level:</Label>
                   <Select
                     value={complexityScores[factor.id]?.toString() || ""}
                     onValueChange={(value) => onScoreChange(factor.id, parseInt(value))}
