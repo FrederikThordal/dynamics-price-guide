@@ -9,6 +9,8 @@ interface MaturityRecommendationsProps {
 
 interface MaturityContent {
   title: string;
+  headline: string;
+  description: string;
   maturityRange: string;
   icon: React.ReactNode;
   whatItMeans: string;
@@ -21,6 +23,8 @@ interface MaturityContent {
 const maturityContentMap: Record<BusinessFocus, MaturityContent> = {
   cost_optimisation: {
     title: "Emerging",
+    headline: "Recommendations for your operating model",
+    description: "Based on your responses, we've identified key priorities and outcomes aligned with organisations at a similar stage. These recommendations provide a foundation for improving stability, reducing risk and preparing for future growth.",
     maturityRange: "20–40% maturity",
     icon: <Target className="h-6 w-6" />,
     whatItMeans: "You need the essentials in place to keep your systems running in a stable and predictable way. At this focus level, most attention naturally shifts toward day-to-day support. This ensures business continuity and user satisfaction, but it limits your ability to adopt new capabilities or improve the solution at pace — which can slow down business growth if not addressed.",
@@ -52,6 +56,8 @@ const maturityContentMap: Record<BusinessFocus, MaturityContent> = {
   },
   stability_compliance: {
     title: "Established",
+    headline: "Recommendations for your operating model",
+    description: "Based on your responses, we've identified key priorities and outcomes aligned with organisations at a similar stage. These recommendations support continued stability while enabling structured adoption of new capabilities.",
     maturityRange: "45–75% maturity",
     icon: <Shield className="h-6 w-6" />,
     whatItMeans: "Your systems are supported with more structure and consistency. You find yourself in a position where stability is improving, and you can focus more on keeping capabilities current. Innovation is possible, though not yet fully embedded.",
@@ -85,6 +91,8 @@ const maturityContentMap: Record<BusinessFocus, MaturityContent> = {
   },
   optimisation_innovation: {
     title: "Evolving",
+    headline: "Recommendations for your operating model",
+    description: "Based on your responses, we've identified key priorities and outcomes aligned with organisations at a similar stage. These recommendations are designed to help you maximise innovation, accelerate time-to-value and position IT as a strategic driver of growth.",
     maturityRange: "80–100% maturity",
     icon: <Lightbulb className="h-6 w-6" />,
     whatItMeans: "Your operations should be mature, proactive and well aligned with your business priorities. Support is structured, improvements are planned and monitored, and you have the foundation to innovate at scale.",
@@ -128,17 +136,20 @@ export function MaturityRecommendations({ businessFocus }: MaturityRecommendatio
   return (
     <Card className="max-w-4xl mx-auto shadow-elevated mb-8">
       <CardHeader className="text-center border-b">
-        <div className="flex items-center justify-center gap-3 mb-2">
+        <CardTitle className="text-3xl font-bold">
+          {content.headline}
+        </CardTitle>
+        <p className="text-lg text-muted-foreground max-w-2xl mx-auto mt-2">
+          {content.description}
+        </p>
+        <div className="flex items-center justify-center gap-3 mt-4">
           <div className="p-2 rounded-full bg-primary/10 text-primary">
             {content.icon}
           </div>
           <Badge variant="secondary" className="text-sm font-medium">
-            {content.maturityRange}
+            Maturity level: {content.title} ({content.maturityRange})
           </Badge>
         </div>
-        <CardTitle className="text-2xl font-bold">
-          Maturity Level – {content.title}
-        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6 pt-6">
         {/* What your results mean */}
