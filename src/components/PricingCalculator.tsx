@@ -81,12 +81,17 @@ export function PricingCalculator() {
     return <UserAssessment onComplete={setAssessment} supportedCurrencies={supportedCurrencies} />;
   }
 
+  // Filter out Digital Maturity question
+  const filteredComplexityFactors = complexityFactors.filter(
+    factor => factor.id !== 'maturity' && !factor.name.toLowerCase().includes('digital maturity')
+  );
+
   // Show complexity assessment if not completed
   if (!complexityCompleted) {
     return (
       <ComplexityAssessment
         assessment={assessment}
-        complexityFactors={complexityFactors}
+        complexityFactors={filteredComplexityFactors}
         complexityScores={complexityScores}
         onScoreChange={handleComplexityScore}
         onComplete={handleComplexityComplete}
