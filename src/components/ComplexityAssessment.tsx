@@ -129,7 +129,7 @@ export function ComplexityAssessment({
                 disabled={!canContinue}
                 className="w-full gap-2"
               >
-                Continue to Package Selection
+                Continue to next step
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
