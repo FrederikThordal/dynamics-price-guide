@@ -116,9 +116,9 @@ export function ComplexityAssessment({
             <div className="pt-6 space-y-4">
               {!canContinue && (
                 <div className="bg-muted p-4 rounded-lg text-center">
-                  <p className="text-sm text-muted-foreground">
-                    Please complete at least {Math.ceil(totalFactors / 2)} factors to see package pricing
-                  </p>
+                <p className="text-sm text-muted-foreground">
+                  Please complete at least three factors so we can generate an accurate benchmark
+                </p>
                 </div>
               )}
               
