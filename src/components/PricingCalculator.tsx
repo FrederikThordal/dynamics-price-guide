@@ -6,10 +6,16 @@ import { calculateFinalPricing, formatCurrency, calculateDynamicFeatureQuantity 
 import { usePricingData } from "@/hooks/usePricingData";
 import { UserAssessment } from "./UserAssessment";
 import { ComplexityAssessment } from "./ComplexityAssessment";
-import { PackageSelection } from "./PackageSelection";
 import { BusinessFocusAssessment, BusinessFocus } from "./BusinessFocusAssessment";
 import { Download, Share2, ArrowLeft } from "lucide-react";
 import { UserAssessment as UserAssessmentType } from "@/types/pricing";
+
+// Map business focus to package names
+const focusToPackageMap: Record<BusinessFocus, string> = {
+  'cost_optimisation': 'basic',
+  'stability_compliance': 'premium',
+  'optimisation_innovation': 'enterprise',
+};
 
 export function PricingCalculator() {
   const { packages, complexityFactors, settings, supportedCurrencies, convertCurrency, isLoading } = usePricingData();
@@ -17,11 +23,14 @@ export function PricingCalculator() {
   const [businessFocus, setBusinessFocus] = useState<BusinessFocus | null>(null);
   const [complexityScores, setComplexityScores] = useState<Record<string, number>>({});
   const [complexityCompleted, setComplexityCompleted] = useState(false);
-  const [packageSelected, setPackageSelected] = useState(false);
-  const [selectedPackage, setSelectedPackage] = useState('');
   const [showYearly, setShowYearly] = useState(false);
 
-  const selectedPkg = packages.find(pkg => pkg.id === selectedPackage);
+  // Auto-select package based on business focus
+  const selectedPkg = useMemo(() => {
+    if (!businessFocus) return null;
+    const packageName = focusToPackageMap[businessFocus];
+    return packages.find(pkg => pkg.id.toLowerCase() === packageName || pkg.name.toLowerCase() === packageName);
+  }, [businessFocus, packages]);
   
   const calculation = useMemo(() => 
     assessment && selectedPkg && settings ? calculateFinalPricing(
@@ -47,21 +56,8 @@ export function PricingCalculator() {
     setComplexityCompleted(true);
   };
 
-  const handlePackageSelect = (packageId: string) => {
-    setSelectedPackage(packageId);
-  };
-
-  const handlePackageSelectionComplete = () => {
-    setPackageSelected(true);
-  };
-
-  const handleBackToComplexity = () => {
-    setComplexityCompleted(false);
-    setPackageSelected(false);
-  };
-
-  const handleBackToPackages = () => {
-    setPackageSelected(false);
+  const handleBackToBusinessFocus = () => {
+    setBusinessFocus(null);
   };
 
   const formatPrice = (amount: number) => {
@@ -109,20 +105,6 @@ export function PricingCalculator() {
     );
   }
 
-  // Show package selection if not completed
-  if (!packageSelected) {
-    return (
-      <PackageSelection
-        packages={packages}
-        assessment={assessment}
-        complexityScores={complexityScores}
-        selectedPackage={selectedPackage}
-        onPackageSelect={handlePackageSelect}
-        onContinue={handlePackageSelectionComplete}
-        onBack={handleBackToComplexity}
-      />
-    );
-  }
 
   if (!calculation || !selectedPkg) return null;
 
@@ -134,11 +116,11 @@ export function PricingCalculator() {
           <div className="text-center">
             <Button
               variant="outline"
-              onClick={handleBackToPackages}
+              onClick={handleBackToBusinessFocus}
               className="mb-6"
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Package Selection
+              Back to Business Focus
             </Button>
           </div>
 
@@ -153,16 +135,15 @@ export function PricingCalculator() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              {/* Package Comparison & Change Option */}
               <div className="bg-muted p-6 rounded-lg">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold text-lg">Your Selected Package</h3>
+                  <h3 className="font-semibold text-lg">Your Recommended Package</h3>
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={handleBackToPackages}
+                    onClick={handleBackToBusinessFocus}
                   >
-                    Choose Different Package
+                    Change Business Focus
                   </Button>
                 </div>
                 <div className="grid md:grid-cols-2 gap-6">
