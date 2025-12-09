@@ -85,16 +85,6 @@ export function PricingCalculator() {
     return <UserAssessment onComplete={setAssessment} supportedCurrencies={supportedCurrencies} />;
   }
 
-  // Show business focus selection if not completed
-  if (!businessFocus) {
-    return (
-      <BusinessFocusAssessment
-        onSelect={setBusinessFocus}
-        onBack={() => setAssessment(null)}
-      />
-    );
-  }
-
   // Show complexity assessment if not completed
   if (!complexityCompleted) {
     return (
@@ -104,7 +94,17 @@ export function PricingCalculator() {
         complexityScores={complexityScores}
         onScoreChange={handleComplexityScore}
         onComplete={handleComplexityComplete}
-        onBack={() => setBusinessFocus(null)}
+        onBack={() => setAssessment(null)}
+      />
+    );
+  }
+
+  // Show business focus selection if not completed
+  if (!businessFocus) {
+    return (
+      <BusinessFocusAssessment
+        onSelect={setBusinessFocus}
+        onBack={() => setComplexityCompleted(false)}
       />
     );
   }
