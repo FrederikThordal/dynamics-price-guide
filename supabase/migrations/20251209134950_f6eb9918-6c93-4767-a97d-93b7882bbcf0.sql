@@ -1,0 +1,3 @@
+UPDATE public.complexity_factors SET name = 'Business entities', updated_at = now() WHERE id = 'entities' OR name ILIKE '%business entities%';
+UPDATE public.complexity_factors SET name = 'Operating hours', updated_at = now() WHERE id = 'hours' OR name ILIKE '%operating hours%';
+UPDATE public.complexity_factors SET name = 'System integrations', updated_at = now() WHERE id = 'integrations' OR name ILIKE '%system integrations%';
