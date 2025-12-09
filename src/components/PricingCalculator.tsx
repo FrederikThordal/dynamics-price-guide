@@ -137,16 +137,17 @@ export function PricingCalculator() {
           <Card className="max-w-4xl mx-auto shadow-elevated">
             <CardHeader className="text-center">
               <CardTitle className="text-3xl font-bold">
-                Your {selectedPkg.name} Package Pricing
+                Indicative cost for your recommended operating model
               </CardTitle>
-              <CardDescription className="text-lg">
-                Based on {calculation.billableUsers.toLocaleString()} billable users • {assessment.currency.name}
+              <CardDescription className="text-lg max-w-2xl mx-auto">
+                Using the information you shared, we've calculated an estimated cost range aligned with organisations of similar size and complexity.
+                Because this assessment uses high-level factors, our specialists can fine-tune the estimate with you to ensure it accurately reflects your setup.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="bg-muted p-6 rounded-lg">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold text-lg">Your Recommended Package</h3>
+                  <h3 className="font-semibold text-lg">Your recommended package: {selectedPkg.name}</h3>
                   <Button
                     variant="outline"
                     size="sm"
@@ -157,7 +158,7 @@ export function PricingCalculator() {
                 </div>
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
-                    <h4 className="font-medium text-primary mb-3">✓ What's Included in {selectedPkg.name}</h4>
+                    <h4 className="font-medium text-primary mb-3">✓ The following components are included in the {selectedPkg.name} package to support the outcomes recommended for your operating model</h4>
                     <ul className="space-y-2">
                       {selectedPkg.features.map((feature) => (
                         <li key={feature.id} className="flex items-center gap-2 text-sm">
