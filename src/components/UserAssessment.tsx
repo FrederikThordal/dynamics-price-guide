@@ -36,7 +36,7 @@ export function UserAssessment({
   return <div className="min-h-screen bg-gradient-hero flex items-center justify-center">
       <div className="container mx-auto px-4 py-8">
         <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">Let's begin your assessment</h1>
+          <h1 className="text-4xl md:text-5xl mb-4 text-primary font-serif font-semibold">Let's begin your assessment</h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Help us understand the basics of your organisation so we can build an accurate benchmark and indicative cost range
           </p>
@@ -44,7 +44,8 @@ export function UserAssessment({
 
         <Card className="max-w-2xl mx-auto shadow-elevated">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl flex items-center justify-center gap-2">Basic information<Users className="h-6 w-6 text-primary" />
+            <CardTitle className="text-2xl flex items-center justify-center gap-2">
+Basic Information<Users className="h-6 w-6 text-primary" />
               Basic Information
             </CardTitle>
             <CardDescription>
