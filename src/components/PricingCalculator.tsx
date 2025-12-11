@@ -13,19 +13,12 @@ import { UserAssessment as UserAssessmentType } from "@/types/pricing";
 
 // Map business focus to package names
 const focusToPackageMap: Record<BusinessFocus, string> = {
-  'cost_optimisation': 'basic',
-  'stability_compliance': 'premium',
-  'optimisation_innovation': 'enterprise'
+  cost_optimisation: "basic",
+  stability_compliance: "premium",
+  optimisation_innovation: "enterprise",
 };
 export function PricingCalculator() {
-  const {
-    packages,
-    complexityFactors,
-    settings,
-    supportedCurrencies,
-    convertCurrency,
-    isLoading
-  } = usePricingData();
+  const { packages, complexityFactors, settings, supportedCurrencies, convertCurrency, isLoading } = usePricingData();
   const [assessment, setAssessment] = useState<UserAssessmentType | null>(null);
   const [businessFocus, setBusinessFocus] = useState<BusinessFocus | null>(null);
   const [complexityScores, setComplexityScores] = useState<Record<string, number>>({});
@@ -36,13 +29,27 @@ export function PricingCalculator() {
   const selectedPkg = useMemo(() => {
     if (!businessFocus) return null;
     const packageName = focusToPackageMap[businessFocus];
-    return packages.find(pkg => pkg.id.toLowerCase() === packageName || pkg.name.toLowerCase() === packageName);
+    return packages.find((pkg) => pkg.id.toLowerCase() === packageName || pkg.name.toLowerCase() === packageName);
   }, [businessFocus, packages]);
-  const calculation = useMemo(() => assessment && selectedPkg && settings ? calculateFinalPricing(assessment.userCount, selectedPkg, complexityScores, complexityFactors, settings, convertCurrency, assessment.currency.code) : null, [assessment, selectedPkg, complexityScores, complexityFactors, settings, convertCurrency]);
+  const calculation = useMemo(
+    () =>
+      assessment && selectedPkg && settings
+        ? calculateFinalPricing(
+            assessment.userCount,
+            selectedPkg,
+            complexityScores,
+            complexityFactors,
+            settings,
+            convertCurrency,
+            assessment.currency.code,
+          )
+        : null,
+    [assessment, selectedPkg, complexityScores, complexityFactors, settings, convertCurrency],
+  );
   const handleComplexityScore = (factorId: string, score: number) => {
-    setComplexityScores(prev => ({
+    setComplexityScores((prev) => ({
       ...prev,
-      [factorId]: score
+      [factorId]: score,
     }));
   };
   const handleComplexityComplete = () => {
@@ -57,12 +64,14 @@ export function PricingCalculator() {
 
   // Show loading state
   if (isLoading) {
-    return <div className="min-h-screen bg-gradient-hero flex items-center justify-center">
+    return (
+      <div className="min-h-screen bg-gradient-hero flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
           <p className="text-muted-foreground">Loading pricing data...</p>
         </div>
-      </div>;
+      </div>
+    );
   }
 
   // Show user assessment if not completed
@@ -71,11 +80,22 @@ export function PricingCalculator() {
   }
 
   // Filter out Digital Maturity question
-  const filteredComplexityFactors = complexityFactors.filter(factor => factor.id !== 'maturity' && !factor.name.toLowerCase().includes('digital maturity'));
+  const filteredComplexityFactors = complexityFactors.filter(
+    (factor) => factor.id !== "maturity" && !factor.name.toLowerCase().includes("digital maturity"),
+  );
 
   // Show complexity assessment if not completed
   if (!complexityCompleted) {
-    return <ComplexityAssessment assessment={assessment} complexityFactors={filteredComplexityFactors} complexityScores={complexityScores} onScoreChange={handleComplexityScore} onComplete={handleComplexityComplete} onBack={() => setAssessment(null)} />;
+    return (
+      <ComplexityAssessment
+        assessment={assessment}
+        complexityFactors={filteredComplexityFactors}
+        complexityScores={complexityScores}
+        onScoreChange={handleComplexityScore}
+        onComplete={handleComplexityComplete}
+        onBack={() => setAssessment(null)}
+      />
+    );
   }
 
   // Show business focus selection if not completed
@@ -83,7 +103,8 @@ export function PricingCalculator() {
     return <BusinessFocusAssessment onSelect={setBusinessFocus} onBack={() => setComplexityCompleted(false)} />;
   }
   if (!calculation || !selectedPkg) return null;
-  return <div className="min-h-screen bg-gradient-hero">
+  return (
+    <div className="min-h-screen bg-gradient-hero">
       <div className="container mx-auto px-4 py-8">
         {/* Results Section */}
         <div className="space-y-8">
@@ -101,11 +122,12 @@ export function PricingCalculator() {
           <Card className="max-w-4xl mx-auto shadow-elevated">
             <CardHeader className="text-center">
               <CardTitle className="text-3xl font-bold">
-                Indicative cost for your recommended operating model
+                Benchmark cost for your recommended managed services setup
               </CardTitle>
               <CardDescription className="text-lg max-w-2xl mx-auto">
-                Using the information you shared, we've calculated an estimated cost range aligned with organisations of similar size and complexity.
-                Because this assessment uses high-level factors, our specialists can fine-tune the estimate with you to ensure it accurately reflects your setup.
+                Using the information you shared, we've calculated an estimated cost range aligned with organisations of
+                similar size and complexity. Because this assessment uses high-level factors, our specialists can
+                fine-tune the estimate with you to ensure it accurately reflects your setup.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -118,49 +140,81 @@ export function PricingCalculator() {
                 </div>
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
-                    <h4 className="font-medium text-primary mb-3">✓ The following components are included in the {selectedPkg.name} package to support the outcomes recommended for your operating model</h4>
+                    <h4 className="font-medium text-primary mb-3">
+                      ✓ The following components are included in the {selectedPkg.name} package to support the outcomes
+                      recommended for your operating model
+                    </h4>
                     <ul className="space-y-2">
-                      {selectedPkg.features.map(feature => <li key={feature.id} className="flex items-center gap-2 text-sm">
+                      {selectedPkg.features.map((feature) => (
+                        <li key={feature.id} className="flex items-center gap-2 text-sm">
                           <Badge variant="secondary" className="text-xs">
-                            {calculateDynamicFeatureQuantity(feature, assessment.userCount, calculation.finalMonthlyPrice)} {feature.unit}
-                            {feature.period !== 'none' && `/${feature.period}`}
+                            {calculateDynamicFeatureQuantity(
+                              feature,
+                              assessment.userCount,
+                              calculation.finalMonthlyPrice,
+                            )}{" "}
+                            {feature.unit}
+                            {feature.period !== "none" && `/${feature.period}`}
                           </Badge>
                           <span>{feature.name}</span>
-                        </li>)}
+                        </li>
+                      ))}
                     </ul>
                   </div>
-                  
-                  {!selectedPkg.recommended && <div>
-                      <h4 className="font-medium text-muted-foreground mb-3">⚠ Not Included (Available in Premium+)</h4>
+
+                  {!selectedPkg.recommended && (
+                    <div>
+                      <h4 className="font-medium text-muted-foreground mb-3">
+                        ⚠ Not Included (Available in Premium+)
+                      </h4>
                       <ul className="space-y-2">
-                       {(() => {
-                      const premiumPackage = packages.find(p => p.recommended);
-                      const enterprisePackage = packages.find(p => p.name.toLowerCase() === 'enterprise');
-                      const allHigherFeatures = [...(premiumPackage?.features || []), ...(enterprisePackage?.features || [])];
-                      const currentFeatureNames = selectedPkg.features.map(f => f.name);
-                      const excludedFeatures = allHigherFeatures.filter(f => !currentFeatureNames.includes(f.name));
-                      const uniqueExcluded = excludedFeatures.filter((f, index, self) => index === self.findIndex(feat => feat.name === f.name));
-                      return uniqueExcluded.slice(0, 5).map(feature => <li key={feature.id} className="flex items-center gap-2 text-sm text-muted-foreground">
+                        {(() => {
+                          const premiumPackage = packages.find((p) => p.recommended);
+                          const enterprisePackage = packages.find((p) => p.name.toLowerCase() === "enterprise");
+                          const allHigherFeatures = [
+                            ...(premiumPackage?.features || []),
+                            ...(enterprisePackage?.features || []),
+                          ];
+                          const currentFeatureNames = selectedPkg.features.map((f) => f.name);
+                          const excludedFeatures = allHigherFeatures.filter(
+                            (f) => !currentFeatureNames.includes(f.name),
+                          );
+                          const uniqueExcluded = excludedFeatures.filter(
+                            (f, index, self) => index === self.findIndex((feat) => feat.name === f.name),
+                          );
+                          return uniqueExcluded.slice(0, 5).map((feature) => (
+                            <li key={feature.id} className="flex items-center gap-2 text-sm text-muted-foreground">
                               <Badge variant="outline" className="text-xs">
                                 {feature.quantity} {feature.unit}
-                                {feature.period !== 'none' && `/${feature.period}`}
+                                {feature.period !== "none" && `/${feature.period}`}
                               </Badge>
                               <span>{feature.name}</span>
-                            </li>);
-                    })()}
+                            </li>
+                          ));
+                        })()}
                       </ul>
-                       {(() => {
-                    const premiumPackage = packages.find(p => p.recommended);
-                    const enterprisePackage = packages.find(p => p.name.toLowerCase() === 'enterprise');
-                    const allHigherFeatures = [...(premiumPackage?.features || []), ...(enterprisePackage?.features || [])];
-                    const currentFeatureNames = selectedPkg.features.map(f => f.name);
-                    const excludedFeatures = allHigherFeatures.filter(f => !currentFeatureNames.includes(f.name));
-                    const uniqueExcluded = excludedFeatures.filter((f, index, self) => index === self.findIndex(feat => feat.name === f.name));
-                    return uniqueExcluded.length > 5 && <p className="text-xs text-muted-foreground italic mt-2">
-                            +{uniqueExcluded.length - 5} more features available in higher tiers
-                          </p>;
-                  })()}
-                    </div>}
+                      {(() => {
+                        const premiumPackage = packages.find((p) => p.recommended);
+                        const enterprisePackage = packages.find((p) => p.name.toLowerCase() === "enterprise");
+                        const allHigherFeatures = [
+                          ...(premiumPackage?.features || []),
+                          ...(enterprisePackage?.features || []),
+                        ];
+                        const currentFeatureNames = selectedPkg.features.map((f) => f.name);
+                        const excludedFeatures = allHigherFeatures.filter((f) => !currentFeatureNames.includes(f.name));
+                        const uniqueExcluded = excludedFeatures.filter(
+                          (f, index, self) => index === self.findIndex((feat) => feat.name === f.name),
+                        );
+                        return (
+                          uniqueExcluded.length > 5 && (
+                            <p className="text-xs text-muted-foreground italic mt-2">
+                              +{uniqueExcluded.length - 5} more features available in higher tiers
+                            </p>
+                          )
+                        );
+                      })()}
+                    </div>
+                  )}
                 </div>
               </div>
               {/* Price Breakdown */}
@@ -172,12 +226,14 @@ export function PricingCalculator() {
                       <span>Base Price:</span>
                       <span className="font-medium">{formatPrice(calculation.basePrice)}/month</span>
                     </div>
-                    {calculation.complexityImpact > 0 && <div className="flex justify-between">
+                    {calculation.complexityImpact > 0 && (
+                      <div className="flex justify-between">
                         <span>Complexity Uplift ({calculation.complexityImpact.toFixed(1)}%):</span>
                         <span className="font-medium">
                           +{formatPrice(calculation.finalMonthlyPrice - calculation.basePrice)}/month
                         </span>
-                      </div>}
+                      </div>
+                    )}
                     <hr className="my-2" />
                     <div className="flex justify-between text-lg font-bold">
                       <span>Monthly Total:</span>
@@ -193,7 +249,7 @@ export function PricingCalculator() {
                       {showYearly ? "Show Monthly" : "Show Yearly"}
                     </Button>
                   </div>
-                  
+
                   <div className="bg-gradient-primary p-6 rounded-lg text-primary-foreground">
                     <div className="text-center">
                       <p className="text-sm opacity-90">
@@ -201,13 +257,13 @@ export function PricingCalculator() {
                       </p>
                       <p className="text-3xl font-bold">
                         {formatPrice(showYearly ? calculation.finalYearlyPrice : calculation.finalMonthlyPrice)}
-                        <span className="text-lg font-normal">
-                          /{showYearly ? "year" : "month"}
-                        </span>
+                        <span className="text-lg font-normal">/{showYearly ? "year" : "month"}</span>
                       </p>
-                      {showYearly && <p className="text-sm opacity-90 mt-1">
+                      {showYearly && (
+                        <p className="text-sm opacity-90 mt-1">
                           Save {formatPrice(calculation.finalMonthlyPrice * 12 - calculation.finalYearlyPrice)} annually
-                        </p>}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -216,13 +272,16 @@ export function PricingCalculator() {
               <div>
                 <h3 className="font-semibold text-lg mb-4">Included services</h3>
                 <div className="grid md:grid-cols-2 gap-3">
-                  {selectedPkg.features.map(feature => <div key={feature.id} className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+                  {selectedPkg.features.map((feature) => (
+                    <div key={feature.id} className="flex items-center gap-3 p-3 bg-muted rounded-lg">
                       <Badge variant="secondary" className="font-medium">
-                        {calculateDynamicFeatureQuantity(feature, assessment.userCount, calculation.finalMonthlyPrice)} {feature.unit}
-                        {feature.period !== 'none' && `/${feature.period}`}
+                        {calculateDynamicFeatureQuantity(feature, assessment.userCount, calculation.finalMonthlyPrice)}{" "}
+                        {feature.unit}
+                        {feature.period !== "none" && `/${feature.period}`}
                       </Badge>
                       <span className="text-sm">{feature.name}</span>
-                    </div>)}
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -241,5 +300,6 @@ export function PricingCalculator() {
           </Card>
         </div>
       </div>
-    </div>;
+    </div>
+  );
 }
