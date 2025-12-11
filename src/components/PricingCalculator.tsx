@@ -133,7 +133,10 @@ export function PricingCalculator() {
             <CardContent className="space-y-6">
               {/* Included Services */}
               <div>
-                <h3 className="font-semibold text-lg mb-4">Included services</h3>
+                <h3 className="font-semibold text-lg mb-2">Included services</h3>
+                <p className="text-muted-foreground mb-4">
+                  These components support the business priority you selected. The indicative price shows the right level of investment for the value this operating model should provide.
+                </p>
                 <div className="grid md:grid-cols-2 gap-3">
                   {selectedPkg.features.map((feature) => (
                     <div key={feature.id} className="flex items-center gap-3 p-3 bg-muted rounded-lg">
