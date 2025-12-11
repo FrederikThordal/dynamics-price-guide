@@ -47,9 +47,7 @@ export function BusinessFocusAssessment({
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             Select one option that best reflects where your organisation is today.
           </p>
-          <p className="text-sm text-muted-foreground mt-4 italic">
-            (This helps us tailor your benchmark and recommended capabilities.)
-          </p>
+          <p className="text-sm text-muted-foreground mt-4 italic">(Please choose just one priority that best describes where your organisation is currently at)</p>
         </div>
 
         <div className="max-w-4xl mx-auto space-y-4">
