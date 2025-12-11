@@ -122,7 +122,7 @@ export function PricingCalculator() {
           <Card className="max-w-4xl mx-auto shadow-elevated">
             <CardHeader className="text-center">
               <CardTitle className="text-3xl font-bold">
-                Benchmark cost for your recommended managed services setup
+                Benchmark cost for the optimal managed services setup
               </CardTitle>
               <CardDescription className="text-lg max-w-2xl mx-auto">
                 Using the information you shared, we've calculated an estimated cost range aligned with organisations of
@@ -135,7 +135,8 @@ export function PricingCalculator() {
               <div>
                 <h3 className="font-semibold text-lg mb-2">Included services</h3>
                 <p className="text-muted-foreground mb-4">
-                  These components support the business priority you selected. The indicative price shows the right level of investment for the value this operating model should provide.
+                  These components support the business priority you selected. The indicative price shows the right
+                  level of investment for the value this operating model should provide.
                 </p>
                 <div className="grid md:grid-cols-2 gap-3">
                   {selectedPkg.features.map((feature) => (
@@ -155,14 +156,9 @@ export function PricingCalculator() {
               {(() => {
                 const premiumPackage = packages.find((p) => p.recommended);
                 const enterprisePackage = packages.find((p) => p.name.toLowerCase() === "enterprise");
-                const allHigherFeatures = [
-                  ...(premiumPackage?.features || []),
-                  ...(enterprisePackage?.features || []),
-                ];
+                const allHigherFeatures = [...(premiumPackage?.features || []), ...(enterprisePackage?.features || [])];
                 const currentFeatureNames = selectedPkg.features.map((f) => f.name);
-                const excludedFeatures = allHigherFeatures.filter(
-                  (f) => !currentFeatureNames.includes(f.name),
-                );
+                const excludedFeatures = allHigherFeatures.filter((f) => !currentFeatureNames.includes(f.name));
                 const uniqueExcluded = excludedFeatures.filter(
                   (f, index, self) => index === self.findIndex((feat) => feat.name === f.name),
                 );
@@ -172,9 +168,7 @@ export function PricingCalculator() {
                 return (
                   <div className="bg-muted p-6 rounded-lg">
                     <div className="flex items-center justify-between mb-4">
-                      <h4 className="font-medium text-muted-foreground">
-                        ⚠ Not included (available in higher tiers)
-                      </h4>
+                      <h4 className="font-medium text-muted-foreground">⚠ Not included (available in higher tiers)</h4>
                       <Button variant="outline" size="sm" onClick={handleBackToBusinessFocus}>
                         Change Business Focus
                       </Button>
