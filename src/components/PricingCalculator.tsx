@@ -139,13 +139,13 @@ export function PricingCalculator() {
                 </p>
                 <div className="grid md:grid-cols-2 gap-3">
                   {selectedPkg.features.map((feature) => (
-                    <div key={feature.id} className="flex items-center gap-3 p-3 bg-muted rounded-lg">
-                      <Badge variant="secondary" className="font-medium">
+                    <div key={feature.id} className="flex items-center justify-between gap-3 p-3 bg-muted rounded-lg">
+                      <span className="text-sm">{feature.name}</span>
+                      <Badge variant="secondary" className="font-medium shrink-0">
                         {calculateDynamicFeatureQuantity(feature, assessment.userCount, calculation.finalMonthlyPrice)}{" "}
                         {feature.unit}
                         {feature.period !== "none" && `/${feature.period}`}
                       </Badge>
-                      <span className="text-sm">{feature.name}</span>
                     </div>
                   ))}
                 </div>
