@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Calculator, ArrowRight, ArrowLeft } from "lucide-react";
 import { UserAssessment, ComplexityFactor } from "@/types/pricing";
-
 interface ComplexityAssessmentProps {
   complexityFactors: ComplexityFactor[];
   assessment: UserAssessment;
@@ -15,29 +14,23 @@ interface ComplexityAssessmentProps {
   onComplete: () => void;
   onBack: () => void;
 }
-
-export function ComplexityAssessment({ 
+export function ComplexityAssessment({
   complexityFactors,
-  assessment, 
-  complexityScores, 
-  onScoreChange, 
-  onComplete, 
-  onBack 
+  assessment,
+  complexityScores,
+  onScoreChange,
+  onComplete,
+  onBack
 }: ComplexityAssessmentProps) {
   const completedFactors = Object.keys(complexityScores).length;
   const totalFactors = complexityFactors.length;
   const canContinue = completedFactors >= Math.ceil(totalFactors / 2); // At least half completed
 
-  return (
-    <div className="min-h-screen bg-gradient-hero">
+  return <div className="min-h-screen bg-gradient-hero">
       <div className="container mx-auto px-4 py-8">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <Button
-              variant="ghost"
-              onClick={onBack}
-              className="gap-2"
-            >
+            <Button variant="ghost" onClick={onBack} className="gap-2">
               <ArrowLeft className="h-4 w-4" />
               Back to Assessment
             </Button>
@@ -72,62 +65,45 @@ export function ComplexityAssessment({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-8">
-            {complexityFactors.map((factor) => (
-              <div key={factor.id} className="space-y-4">
+            {complexityFactors.map(factor => <div key={factor.id} className="space-y-4">
                 <div>
-                  <h4 className="font-medium text-lg">{factor.name}</h4>
-                  <p className="text-sm text-muted-foreground">{factor.description}</p>
+                  <h4 className="font-medium text-primary-glow text-base">{factor.name}</h4>
+                  <p className="text-sm text-primary">{factor.description}</p>
                 </div>
                 
                 <div className="space-y-3">
-                  <Select
-                    value={complexityScores[factor.id]?.toString() || ""}
-                    onValueChange={(value) => onScoreChange(factor.id, parseInt(value))}
-                  >
+                  <Select value={complexityScores[factor.id]?.toString() || ""} onValueChange={value => onScoreChange(factor.id, parseInt(value))}>
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="Choose an option..." />
                     </SelectTrigger>
                     <SelectContent>
-                      {factor.labels.map((label, index) => (
-                        <SelectItem key={index} value={index.toString()}>
+                      {factor.labels.map((label, index) => <SelectItem key={index} value={index.toString()}>
                           <div className="flex items-center gap-2">
                             <Badge variant="outline" className="text-xs">
                               {index + 1}
                             </Badge>
                             <span>{label}</span>
                           </div>
-                        </SelectItem>
-                      ))}
+                        </SelectItem>)}
                     </SelectContent>
                   </Select>
                   
-                  {complexityScores[factor.id] !== undefined && (
-                    <div className="bg-accent p-3 rounded-lg">
+                  {complexityScores[factor.id] !== undefined && <div className="bg-accent p-3 rounded-lg">
                       <p className="text-sm font-medium text-accent-foreground">
                         <span className="text-primary">Selected:</span> {factor.labels[complexityScores[factor.id]]}
                       </p>
-                    </div>
-                  )}
+                    </div>}
                 </div>
-              </div>
-            ))}
+              </div>)}
 
             <div className="pt-6 space-y-4">
-              {!canContinue && (
-                <div className="bg-muted p-4 rounded-lg text-center">
-                <p className="text-sm text-muted-foreground">
+              {!canContinue && <div className="p-4 rounded-lg text-center bg-[sidebar-primary-foreground] border-0 border-none bg-accent">
+                <p className="text-sm text-card-foreground">
                   Please complete at least three factors so we can generate an accurate benchmark
                 </p>
-                </div>
-              )}
+                </div>}
               
-              <Button
-                variant="hero"
-                size="xl"
-                onClick={onComplete}
-                disabled={!canContinue}
-                className="w-full gap-2"
-              >
+              <Button variant="hero" size="xl" onClick={onComplete} disabled={!canContinue} className="w-full gap-2">
                 Continue to next step
                 <ArrowRight className="h-4 w-4" />
               </Button>
@@ -135,6 +111,5 @@ export function ComplexityAssessment({
           </CardContent>
         </Card>
       </div>
-    </div>
-  );
+    </div>;
 }
