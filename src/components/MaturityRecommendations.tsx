@@ -25,7 +25,7 @@ const maturityContentMap: Record<BusinessFocus, MaturityContent> = {
     title: "Emerging",
     headline: "Recommendations for your operating model",
     description:
-      "Based on your responses, we've identified key priorities and outcomes aligned with organisations at a similar stage. These recommendations provide a foundation for improving stability, reducing risk and preparing for future growth.",
+      "Based on your responses, we've identified key capabilities and outcomes your managed services setup should enable in organisations of a similar complexity. This setup provides a foundation for improving stability, reducing risk and preparing for future growth.",
     maturityRange: "20–40% maturity",
     icon: <Target className="h-6 w-6" />,
     whatItMeans:
@@ -97,7 +97,7 @@ const maturityContentMap: Record<BusinessFocus, MaturityContent> = {
     title: "Evolving",
     headline: "Recommendations for your operating model",
     description:
-      "Based on your responses, we've identified key capabilities and outcomes your managed services set up should enable in organisations of a similar complexity. These recommendations are designed to help you maximise innovation, accelerate time-to-value and position IT as a strategic driver of growth.",
+      "Based on your responses, we've identified key capabilities and outcomes your managed services setup should enable in organisations of a similar complexity. These recommendations are designed to help you maximise innovation, accelerate time-to-value and position IT as a strategic driver of growth.",
     maturityRange: "80–100% maturity",
     icon: <Lightbulb className="h-6 w-6" />,
     whatItMeans:
