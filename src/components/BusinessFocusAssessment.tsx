@@ -44,8 +44,12 @@ export function BusinessFocusAssessment({
           <p className="text-muted-foreground max-w-3xl mx-auto mb-2 text-lg">
             Your core business focus determines what your managed services setup must enable.
           </p>
-          
-          <p className="text-sm text-muted-foreground mt-4 italic">(Select one option that best reflects where your organisation is today.This helps us tailor your benchmark and recommended capabilities.)</p>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            Select one option that best reflects where your organisation is today.
+          </p>
+          <p className="text-sm text-muted-foreground mt-4 italic">
+            (This helps us tailor your benchmark and recommended capabilities.)
+          </p>
         </div>
 
         <div className="max-w-4xl mx-auto space-y-4">
