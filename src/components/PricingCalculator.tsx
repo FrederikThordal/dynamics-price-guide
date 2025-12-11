@@ -274,30 +274,6 @@ export function PricingCalculator() {
                   </div>
                 </div>
               </div>
-
-              {/* Complexity Summary */}
-              <div className="bg-muted p-6 rounded-lg">
-                <h3 className="font-semibold text-lg mb-4">Complexity Assessment Summary</h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center mb-4">
-                  <div className="bg-background p-3 rounded">
-                    <p className="text-2xl font-bold text-primary">{calculation.complexityScore.toFixed(1)}%</p>
-                    <p className="text-xs text-muted-foreground">Score</p>
-                  </div>
-                  <div className="bg-background p-3 rounded">
-                    <p className="text-2xl font-bold text-primary">+{calculation.complexityImpact.toFixed(1)}%</p>
-                    <p className="text-xs text-muted-foreground">Impact</p>
-                  </div>
-                  <div className="bg-background p-3 rounded">
-                    <p className="text-2xl font-bold text-primary">{Object.keys(complexityScores).length}</p>
-                    <p className="text-xs text-muted-foreground">Factors</p>
-                  </div>
-                  <div className="bg-background p-3 rounded">
-                    <p className="text-2xl font-bold text-primary">{assessment.userCount.toLocaleString()}</p>
-                    <p className="text-xs text-muted-foreground">Users</p>
-                  </div>
-                </div>
-              </div>
-
               {/* Features List */}
               <div>
                 <h3 className="font-semibold text-lg mb-4">Included Features</h3>
