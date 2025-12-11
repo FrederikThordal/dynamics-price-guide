@@ -18,6 +18,10 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				'display': ['Cormorant Garamond', 'Times New Roman', 'serif'],
+				'body': ['Sora', 'Arial', 'sans-serif'],
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
@@ -61,6 +65,16 @@ export default {
 					DEFAULT: 'hsl(var(--recommended))',
 					foreground: 'hsl(var(--recommended-foreground))'
 				},
+				columbus: {
+					orange: 'hsl(var(--columbus-orange))',
+					'orange-foreground': 'hsl(var(--columbus-orange-foreground))',
+					'pale-orange': 'hsl(var(--columbus-pale-orange))',
+					'light-orange': 'hsl(var(--columbus-light-orange))',
+					green: 'hsl(var(--columbus-green))',
+					purple: 'hsl(var(--columbus-purple))',
+					yellow: 'hsl(var(--columbus-yellow))',
+					'medium-blue': 'hsl(var(--columbus-medium-blue))',
+				},
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',
 					foreground: 'hsl(var(--sidebar-foreground))',
@@ -80,7 +94,8 @@ export default {
 			backgroundImage: {
 				'gradient-primary': 'var(--gradient-primary)',
 				'gradient-hero': 'var(--gradient-hero)',
-				'gradient-enterprise': 'var(--gradient-enterprise)'
+				'gradient-enterprise': 'var(--gradient-enterprise)',
+				'gradient-orange': 'var(--gradient-orange)'
 			},
 			boxShadow: {
 				'card': 'var(--shadow-card)',
