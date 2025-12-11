@@ -41,7 +41,7 @@ export function BusinessFocusAssessment({
           <p className="text-sm font-medium text-primary uppercase tracking-wide mb-2">
         </p>
           <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">Define your top priority now</h1>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-2">
+          <p className="text-muted-foreground max-w-3xl mx-auto mb-2 text-lg">
             Your core business focus determines what your managed services setup must enable.
           </p>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
