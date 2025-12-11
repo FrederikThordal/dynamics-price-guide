@@ -67,7 +67,6 @@ export function ComplexityAssessment({
           <CardContent className="space-y-8">
             {complexityFactors.map(factor => <div key={factor.id} className="space-y-4">
                 <div>
-                  <h4 className="font-medium text-primary-glow text-base">{factor.name}</h4>
                   <p className="text-sm text-primary">{factor.description}</p>
                 </div>
                 
