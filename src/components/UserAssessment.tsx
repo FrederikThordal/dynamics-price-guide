@@ -7,43 +7,36 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider";
 import { Users, Globe, ArrowRight } from "lucide-react";
 import { Currency, UserAssessment as UserAssessmentType } from "@/types/pricing";
-
 interface UserAssessmentProps {
   supportedCurrencies: Currency[];
   onComplete: (assessment: UserAssessmentType) => void;
 }
-
-export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessmentProps) {
+export function UserAssessment({
+  onComplete,
+  supportedCurrencies
+}: UserAssessmentProps) {
   const [userCount, setUserCount] = useState(1000);
   const [selectedCurrency, setSelectedCurrency] = useState<Currency>(supportedCurrencies[0]);
-
   const handleUserCountChange = (value: string) => {
     const num = parseInt(value) || 0;
     setUserCount(Math.max(1, num));
   };
-
   const handleCurrencyChange = (currencyCode: string) => {
     const currency = supportedCurrencies.find(c => c.code === currencyCode);
     if (currency) {
       setSelectedCurrency(currency);
     }
   };
-
   const handleContinue = () => {
     onComplete({
       userCount,
       currency: selectedCurrency
     });
   };
-
-
-  return (
-    <div className="min-h-screen bg-gradient-hero flex items-center justify-center">
+  return <div className="min-h-screen bg-gradient-hero flex items-center justify-center">
       <div className="container mx-auto px-4 py-8">
         <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Let's Begin Your Assessment
-          </h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">Let's begin your assessment</h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Help us understand the basics of your organisation so we can build an accurate benchmark and indicative cost range
           </p>
@@ -51,8 +44,7 @@ export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessme
 
         <Card className="max-w-2xl mx-auto shadow-elevated">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl flex items-center justify-center gap-2">
-              <Users className="h-6 w-6 text-primary" />
+            <CardTitle className="text-2xl flex items-center justify-center gap-2">Basic information<Users className="h-6 w-6 text-primary" />
               Basic Information
             </CardTitle>
             <CardDescription>
@@ -71,14 +63,12 @@ export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessme
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {supportedCurrencies.map((currency) => (
-                    <SelectItem key={currency.code} value={currency.code}>
+                  {supportedCurrencies.map(currency => <SelectItem key={currency.code} value={currency.code}>
                       <div className="flex items-center gap-2">
                         <span className="font-medium">{currency.symbol}</span>
                         <span>{currency.name} ({currency.code})</span>
                       </div>
-                    </SelectItem>
-                  ))}
+                    </SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
@@ -88,26 +78,11 @@ export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessme
               <Label htmlFor="userCount" className="text-base font-medium">
                 Number of Users in Your Organisation
               </Label>
-              <Input
-                id="userCount"
-                type="number"
-                value={userCount}
-                onChange={(e) => handleUserCountChange(e.target.value)}
-                placeholder="Enter number of users"
-                className="text-center text-lg h-12"
-                min="1"
-              />
+              <Input id="userCount" type="number" value={userCount} onChange={e => handleUserCountChange(e.target.value)} placeholder="Enter number of users" className="text-center text-lg h-12" min="1" />
               
               <div className="space-y-4">
                 <Label className="text-sm text-muted-foreground">Adjust with slider:</Label>
-                <Slider
-                  value={[userCount]}
-                  onValueChange={(value) => setUserCount(value[0])}
-                  max={1000}
-                  min={1}
-                  step={userCount <= 100 ? 10 : 50}
-                  className="w-full"
-                />
+                <Slider value={[userCount]} onValueChange={value => setUserCount(value[0])} max={1000} min={1} step={userCount <= 100 ? 10 : 50} className="w-full" />
                 <div className="flex justify-between text-sm text-muted-foreground">
                   <span>1</span>
                   <span>1,000+</span>
@@ -124,19 +99,11 @@ export function UserAssessment({ onComplete, supportedCurrencies }: UserAssessme
 
             {/* Continue Button */}
             <div className="pt-6">
-              <Button
-                variant="hero"
-                size="xl"
-                onClick={handleContinue}
-                className="w-full gap-2"
-              >
-                Continue to the next step
-                <ArrowRight className="h-4 w-4" />
+              <Button variant="hero" size="xl" onClick={handleContinue} className="w-full gap-2">Continue to next step<ArrowRight className="h-4 w-4" />
               </Button>
             </div>
           </CardContent>
         </Card>
       </div>
-    </div>
-  );
+    </div>;
 }
