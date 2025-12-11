@@ -13,7 +13,7 @@ const focusOptions = [
   {
     id: 'cost_optimisation' as BusinessFocus,
     title: 'Cost Optimisation',
-    description: 'Your primary goal is to ensure you are paying the right amount for the value you receive.',
+    description: 'Your priority is to run essential operations cost-effectively, paying only what is necessary to keep your platform stable and reliable.',
     detail: 'You want clarity on whether your current investment is aligned with industry standards and where cost efficiencies may exist — without compromising quality.',
     icon: PoundSterling,
   },
