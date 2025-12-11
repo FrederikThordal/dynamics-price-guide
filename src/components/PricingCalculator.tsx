@@ -151,92 +151,53 @@ export function PricingCalculator() {
                 </div>
               </div>
 
-              <div className="bg-muted p-6 rounded-lg">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold text-lg">Your recommended package: {selectedPkg.name}</h3>
-                  <Button variant="outline" size="sm" onClick={handleBackToBusinessFocus}>
-                    Change Business Focus
-                  </Button>
-                </div>
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div>
-                    <h4 className="font-medium text-primary mb-3">
-                      ✓ The following components are included in the {selectedPkg.name} package to support the outcomes
-                      recommended for your operating model
-                    </h4>
+              {/* Not Included Section - Only show if there are excluded features */}
+              {(() => {
+                const premiumPackage = packages.find((p) => p.recommended);
+                const enterprisePackage = packages.find((p) => p.name.toLowerCase() === "enterprise");
+                const allHigherFeatures = [
+                  ...(premiumPackage?.features || []),
+                  ...(enterprisePackage?.features || []),
+                ];
+                const currentFeatureNames = selectedPkg.features.map((f) => f.name);
+                const excludedFeatures = allHigherFeatures.filter(
+                  (f) => !currentFeatureNames.includes(f.name),
+                );
+                const uniqueExcluded = excludedFeatures.filter(
+                  (f, index, self) => index === self.findIndex((feat) => feat.name === f.name),
+                );
+
+                if (uniqueExcluded.length === 0) return null;
+
+                return (
+                  <div className="bg-muted p-6 rounded-lg">
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="font-medium text-muted-foreground">
+                        ⚠ Not included (available in higher tiers)
+                      </h4>
+                      <Button variant="outline" size="sm" onClick={handleBackToBusinessFocus}>
+                        Change Business Focus
+                      </Button>
+                    </div>
                     <ul className="space-y-2">
-                      {selectedPkg.features.map((feature) => (
-                        <li key={feature.id} className="flex items-center gap-2 text-sm">
-                          <Badge variant="secondary" className="text-xs">
-                            {calculateDynamicFeatureQuantity(
-                              feature,
-                              assessment.userCount,
-                              calculation.finalMonthlyPrice,
-                            )}{" "}
-                            {feature.unit}
+                      {uniqueExcluded.slice(0, 5).map((feature) => (
+                        <li key={feature.id} className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Badge variant="outline" className="text-xs">
+                            {feature.quantity} {feature.unit}
                             {feature.period !== "none" && `/${feature.period}`}
                           </Badge>
                           <span>{feature.name}</span>
                         </li>
                       ))}
                     </ul>
+                    {uniqueExcluded.length > 5 && (
+                      <p className="text-xs text-muted-foreground italic mt-2">
+                        +{uniqueExcluded.length - 5} more features available in higher tiers
+                      </p>
+                    )}
                   </div>
-
-                  {!selectedPkg.recommended && (
-                    <div>
-                      <h4 className="font-medium text-muted-foreground mb-3">
-                        ⚠ Not Included (Available in Premium+)
-                      </h4>
-                      <ul className="space-y-2">
-                        {(() => {
-                          const premiumPackage = packages.find((p) => p.recommended);
-                          const enterprisePackage = packages.find((p) => p.name.toLowerCase() === "enterprise");
-                          const allHigherFeatures = [
-                            ...(premiumPackage?.features || []),
-                            ...(enterprisePackage?.features || []),
-                          ];
-                          const currentFeatureNames = selectedPkg.features.map((f) => f.name);
-                          const excludedFeatures = allHigherFeatures.filter(
-                            (f) => !currentFeatureNames.includes(f.name),
-                          );
-                          const uniqueExcluded = excludedFeatures.filter(
-                            (f, index, self) => index === self.findIndex((feat) => feat.name === f.name),
-                          );
-                          return uniqueExcluded.slice(0, 5).map((feature) => (
-                            <li key={feature.id} className="flex items-center gap-2 text-sm text-muted-foreground">
-                              <Badge variant="outline" className="text-xs">
-                                {feature.quantity} {feature.unit}
-                                {feature.period !== "none" && `/${feature.period}`}
-                              </Badge>
-                              <span>{feature.name}</span>
-                            </li>
-                          ));
-                        })()}
-                      </ul>
-                      {(() => {
-                        const premiumPackage = packages.find((p) => p.recommended);
-                        const enterprisePackage = packages.find((p) => p.name.toLowerCase() === "enterprise");
-                        const allHigherFeatures = [
-                          ...(premiumPackage?.features || []),
-                          ...(enterprisePackage?.features || []),
-                        ];
-                        const currentFeatureNames = selectedPkg.features.map((f) => f.name);
-                        const excludedFeatures = allHigherFeatures.filter((f) => !currentFeatureNames.includes(f.name));
-                        const uniqueExcluded = excludedFeatures.filter(
-                          (f, index, self) => index === self.findIndex((feat) => feat.name === f.name),
-                        );
-                        return (
-                          uniqueExcluded.length > 5 && (
-                            <p className="text-xs text-muted-foreground italic mt-2">
-                              +{uniqueExcluded.length - 5} more features available in higher tiers
-                            </p>
-                          )
-                        );
-                      })()}
-                    </div>
-                  )}
-                </div>
-              </div>
+                );
+              })()}
               {/* Price Breakdown */}
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-4">
