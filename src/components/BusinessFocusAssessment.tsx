@@ -40,12 +40,14 @@ export function BusinessFocusAssessment({ onSelect, onBack }: BusinessFocusAsses
       <div className="container mx-auto px-4 py-8">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
-          <Button variant="ghost" onClick={onBack} className="gap-2">
+            <Button variant="ghost" onClick={onBack} className="gap-2">
               <ArrowLeft className="h-4 w-4" />
               Back
             </Button>
           </div>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-sm font-medium text-primary uppercase tracking-wide mb-2">Define Your Current Focus</p>
+          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">Define your current Business Focus</h1>
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-2">
             Your core business focus determines what your managed services setup must enable.
           </p>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
