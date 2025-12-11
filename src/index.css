@@ -1,114 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Sora:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Professional Dynamics 365 Pricing Calculator Design System
-All colors MUST be HSL.
+/* Columbus Brand Identity Design System
+   Based on Columbus Brand Guidelines V2 June 2025
+   All colors MUST be HSL.
 */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 218 11% 15%;
+    /* Columbus brand backgrounds */
+    --background: 20 22% 92%;  /* Beige #F2E9E5 */
+    --foreground: 0 0% 0%;  /* Black */
 
-    --card: 0 0% 100%;
-    --card-foreground: 218 11% 15%;
+    --card: 0 0% 100%;  /* White */
+    --card-foreground: 0 0% 0%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 218 11% 15%;
+    --popover-foreground: 0 0% 0%;
 
-    /* Professional blue theme for enterprise feel */
-    --primary: 213 94% 68%;
+    /* Columbus Blue - Primary brand color #02018C */
+    --primary: 240 98% 28%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 213 94% 78%;
+    --primary-glow: 232 89% 87%;  /* Pale Blue #C2CDFB */
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 218 11% 15%;
+    /* Pale Blue for secondary surfaces */
+    --secondary: 232 89% 87%;  /* #C2CDFB */
+    --secondary-foreground: 240 98% 28%;
 
-    --muted: 220 13% 96%;
-    --muted-foreground: 215 25% 60%;
+    /* Beige/Light tones for muted */
+    --muted: 20 22% 92%;  /* Beige #F2E9E5 */
+    --muted-foreground: 0 0% 35%;
 
-    --accent: 213 100% 95%;
-    --accent-foreground: 213 94% 68%;
+    /* Light Blue accent */
+    --accent: 231 100% 94%;  /* Light Blue #DFE5FF */
+    --accent-foreground: 240 98% 28%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 213 94% 68%;
+    --border: 232 50% 85%;
+    --input: 232 50% 90%;
+    --ring: 240 98% 28%;
 
-    /* Enterprise styling */
-    --enterprise: 270 70% 40%;
+    /* Columbus Orange - Accent for CTAs and emphasis #FF831D */
+    --columbus-orange: 27 100% 56%;
+    --columbus-orange-foreground: 0 0% 100%;
+    
+    /* Pale Orange #FFD1AD */
+    --columbus-pale-orange: 27 100% 84%;
+    
+    /* Light Orange #FEE8CF */
+    --columbus-light-orange: 30 96% 90%;
+
+    /* Package tier styling */
+    --enterprise: 240 98% 28%;  /* Columbus Blue for Enterprise */
     --enterprise-foreground: 0 0% 100%;
-    --recommended: 142 76% 36%;
+    --recommended: 27 100% 56%;  /* Columbus Orange for recommended */
     --recommended-foreground: 0 0% 100%;
 
-    /* Gradients for modern feel */
-    --gradient-primary: linear-gradient(135deg, hsl(213 94% 68%), hsl(213 94% 78%));
-    --gradient-hero: linear-gradient(180deg, hsl(213 100% 98%), hsl(220 13% 96%));
-    --gradient-enterprise: linear-gradient(135deg, hsl(270 70% 40%), hsl(270 70% 50%));
+    /* Secondary palette */
+    --columbus-green: 183 29% 45%;  /* #539095 */
+    --columbus-purple: 308 26% 73%;  /* #CDA5C7 */
+    --columbus-yellow: 45 70% 75%;  /* #EBD691 */
+    --columbus-medium-blue: 225 41% 50%;  /* #4B65B3 */
 
-    /* Shadows for depth */
-    --shadow-card: 0 4px 6px -1px hsl(220 13% 91% / 0.1), 0 2px 4px -2px hsl(220 13% 91% / 0.1);
-    --shadow-elevated: 0 10px 15px -3px hsl(220 13% 91% / 0.1), 0 4px 6px -4px hsl(220 13% 91% / 0.1);
-    --shadow-glow: 0 0 20px hsl(213 94% 68% / 0.3);
+    /* Columbus Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(240 98% 28%), hsl(225 41% 50%));
+    --gradient-hero: linear-gradient(180deg, hsl(0 0% 100%), hsl(20 22% 92%));
+    --gradient-enterprise: linear-gradient(135deg, hsl(240 98% 28%), hsl(240 98% 35%));
+    --gradient-orange: linear-gradient(135deg, hsl(27 100% 56%), hsl(27 100% 65%));
 
-    --radius: 0.75rem;
+    /* Shadows with Columbus Blue tint */
+    --shadow-card: 0 4px 6px -1px hsl(240 98% 28% / 0.05), 0 2px 4px -2px hsl(240 98% 28% / 0.05);
+    --shadow-elevated: 0 10px 15px -3px hsl(240 98% 28% / 0.08), 0 4px 6px -4px hsl(240 98% 28% / 0.06);
+    --shadow-glow: 0 0 20px hsl(27 100% 56% / 0.25);
 
-    --sidebar-background: 0 0% 98%;
+    --radius: 0.5rem;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-primary: 240 98% 28%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 232 89% 87%;
+    --sidebar-accent-foreground: 240 98% 28%;
+    --sidebar-border: 232 50% 85%;
+    --sidebar-ring: 240 98% 28%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --background: 240 50% 8%;
+    --foreground: 0 0% 98%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 240 50% 12%;
+    --card-foreground: 0 0% 98%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 240 50% 12%;
+    --popover-foreground: 0 0% 98%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    /* Columbus Blue adjusted for dark mode */
+    --primary: 232 89% 75%;
+    --primary-foreground: 240 50% 8%;
+    --primary-glow: 232 89% 65%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 240 30% 20%;
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 240 30% 18%;
+    --muted-foreground: 240 10% 65%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 240 30% 22%;
+    --accent-foreground: 0 0% 98%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --border: 240 30% 25%;
+    --input: 240 30% 25%;
+    --ring: 232 89% 75%;
+
+    /* Columbus Orange in dark mode */
+    --columbus-orange: 27 100% 60%;
+    --columbus-orange-foreground: 0 0% 0%;
+
+    --enterprise: 232 89% 75%;
+    --enterprise-foreground: 240 50% 8%;
+    --recommended: 27 100% 60%;
+    --recommended-foreground: 0 0% 0%;
+
+    --sidebar-background: 240 50% 10%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 232 89% 75%;
+    --sidebar-primary-foreground: 240 50% 8%;
+    --sidebar-accent: 240 30% 18%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 240 30% 25%;
+    --sidebar-ring: 232 89% 75%;
   }
 }
 
@@ -118,6 +147,16 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-body antialiased;
+  }
+
+  h1, h2 {
+    @apply font-display;
+    line-height: 1.1;
+  }
+
+  h3, h4, h5, h6 {
+    @apply font-body font-semibold;
+    line-height: 1.25;
   }
 }
