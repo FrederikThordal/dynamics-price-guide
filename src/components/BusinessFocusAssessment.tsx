@@ -12,9 +12,9 @@ interface BusinessFocusAssessmentProps {
 const focusOptions = [
   {
     id: 'cost_optimisation' as BusinessFocus,
-    title: 'Cost Optimisation',
-    description: 'Your primary goal is to ensure you are paying the right amount for the value you receive.',
-    detail: 'You want clarity on whether your current investment is aligned with industry standards and where cost efficiencies may exist — without compromising quality.',
+    title: 'Run and Maintain with Cost Control',
+    description: 'Your priority is to keep systems running reliably and at the right cost level.',
+    detail: 'You want day-to-day stability, timely issue handling, and confidence that your platform operates as intended — without unnecessary complexity or overspend.',
     icon: PoundSterling,
   },
   {
