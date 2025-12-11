@@ -131,6 +131,23 @@ export function PricingCalculator() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+              {/* Included Services */}
+              <div>
+                <h3 className="font-semibold text-lg mb-4">Included services</h3>
+                <div className="grid md:grid-cols-2 gap-3">
+                  {selectedPkg.features.map((feature) => (
+                    <div key={feature.id} className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+                      <Badge variant="secondary" className="font-medium">
+                        {calculateDynamicFeatureQuantity(feature, assessment.userCount, calculation.finalMonthlyPrice)}{" "}
+                        {feature.unit}
+                        {feature.period !== "none" && `/${feature.period}`}
+                      </Badge>
+                      <span className="text-sm">{feature.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <div className="bg-muted p-6 rounded-lg">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-semibold text-lg">Your recommended package: {selectedPkg.name}</h3>
@@ -266,22 +283,6 @@ export function PricingCalculator() {
                       )}
                     </div>
                   </div>
-                </div>
-              </div>
-              {/* Features List */}
-              <div>
-                <h3 className="font-semibold text-lg mb-4">Included services</h3>
-                <div className="grid md:grid-cols-2 gap-3">
-                  {selectedPkg.features.map((feature) => (
-                    <div key={feature.id} className="flex items-center gap-3 p-3 bg-muted rounded-lg">
-                      <Badge variant="secondary" className="font-medium">
-                        {calculateDynamicFeatureQuantity(feature, assessment.userCount, calculation.finalMonthlyPrice)}{" "}
-                        {feature.unit}
-                        {feature.period !== "none" && `/${feature.period}`}
-                      </Badge>
-                      <span className="text-sm">{feature.name}</span>
-                    </div>
-                  ))}
                 </div>
               </div>
 
