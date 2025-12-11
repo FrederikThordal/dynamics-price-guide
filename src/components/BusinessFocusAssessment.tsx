@@ -8,7 +8,7 @@ interface BusinessFocusAssessmentProps {
 }
 const focusOptions = [{
   id: 'cost_optimisation' as BusinessFocus,
-  title: 'Cost Optimisation',
+  title: 'Cost optimisation',
   description: 'Your priority is to run essential operations cost-effectively, paying only what is necessary to keep your platform stable and reliable.',
   detail: 'You want confidence that your investment is right-sized and aligned with industry standards, without overspending on capabilities you do not currently need.',
   icon: PoundSterling
