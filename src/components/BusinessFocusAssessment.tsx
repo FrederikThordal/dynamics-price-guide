@@ -21,7 +21,7 @@ const focusOptions = [{
 }, {
   id: "optimisation_innovation" as BusinessFocus,
   title: "Optimisation and innovation",
-  description: "Your focus is on using technology to create competitive advantage.",
+  description: "With stability and controlled change in place, the focus moves to using technology more actively to improve performance and support business growth.",
   detail: "You want an operating model that frees up capacity, supports continuous improvement, and enables new initiatives that drive business growth.",
   icon: Rocket
 }];
