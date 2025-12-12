@@ -204,7 +204,10 @@ export function PricingCalculator() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap gap-4 justify-center pt-6">
+              <p className="text-sm text-muted-foreground text-center">
+                All results and cost estimates are indicative and non-binding. They are based on high-level inputs and may change following further clarification of requirements.
+              </p>
+              <div className="flex flex-wrap gap-4 justify-center pt-4">
                 <Button variant="hero" size="lg" className="gap-2">
                   <Download className="h-4 w-4" />
                   Export PDF Quote
