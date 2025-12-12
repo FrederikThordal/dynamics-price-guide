@@ -16,7 +16,7 @@ const focusOptions = [{
   id: "stability_compliance" as BusinessFocus,
   title: "Manage change in a controlled and secure way",
   description: "While day-to-day stability is under control, your priority is to manage change reliably.",
-  detail: "You want to reduce incidents, strengthen compliance, manage updates effectively, and ensure changes do not interrupt operations.",
+  detail: "This means ensuring updates, improvements, and regulatory changes are introduced in a predictable, well-governed way — so the platform evolves without creating disruption or risk for the business.",
   icon: Shield
 }, {
   id: "optimisation_innovation" as BusinessFocus,
