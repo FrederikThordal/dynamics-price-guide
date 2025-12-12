@@ -15,7 +15,7 @@ export function UserAssessment({
   onComplete,
   supportedCurrencies
 }: UserAssessmentProps) {
-  const [userCount, setUserCount] = useState(1000);
+  const [userCount, setUserCount] = useState<number | null>(null);
   const [selectedCurrency, setSelectedCurrency] = useState<Currency>(supportedCurrencies[0]);
   const handleUserCountChange = (value: string) => {
     const num = parseInt(value) || 0;
@@ -29,7 +29,7 @@ export function UserAssessment({
   };
   const handleContinue = () => {
     onComplete({
-      userCount,
+      userCount: userCount ?? 1,
       currency: selectedCurrency
     });
   };
@@ -79,11 +79,11 @@ Basic Information<Users className="h-6 w-6 text-primary" />
               <Label htmlFor="userCount" className="text-base font-medium">
                 Number of Users in Your Organisation
               </Label>
-              <Input id="userCount" type="number" value={userCount} onChange={e => handleUserCountChange(e.target.value)} placeholder="Enter number of users" className="text-center text-lg h-12" min="1" />
+              <Input id="userCount" type="number" value={userCount ?? ''} onChange={e => handleUserCountChange(e.target.value)} placeholder="Insert the number here" className="text-center text-lg h-12" min="1" />
               
               <div className="space-y-4">
                 <Label className="text-sm text-muted-foreground">Adjust with slider:</Label>
-                <Slider value={[userCount]} onValueChange={value => setUserCount(value[0])} max={1000} min={1} step={userCount <= 100 ? 10 : 50} className="w-full" />
+                <Slider value={[userCount ?? 1]} onValueChange={value => setUserCount(value[0])} max={1000} min={1} step={(userCount ?? 1) <= 100 ? 10 : 50} className="w-full" />
                 <div className="flex justify-between text-sm text-muted-foreground">
                   <span>1</span>
                   <span>1,000+</span>
@@ -93,7 +93,7 @@ Basic Information<Users className="h-6 w-6 text-primary" />
               {/* User Count Indicator */}
               <div className="bg-accent p-4 rounded-lg text-center">
                 <p className="text-sm text-accent-foreground">
-                  {userCount.toLocaleString()} users • Pricing in {selectedCurrency.name}
+                  {userCount ? `${userCount.toLocaleString()} users` : 'No users entered'} • Pricing in {selectedCurrency.name}
                 </p>
               </div>
             </div>
