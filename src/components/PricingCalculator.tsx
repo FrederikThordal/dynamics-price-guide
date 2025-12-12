@@ -103,11 +103,7 @@ export function PricingCalculator() {
               <CardTitle className="text-3xl font-bold">
                 Benchmark cost for the optimal managed services setup
               </CardTitle>
-              <CardDescription className="text-lg max-w-2xl mx-auto">
-                Using the information you shared, we've calculated an estimated cost range aligned with organisations of
-                similar size and complexity. Because this assessment uses high-level factors, our specialists can
-                fine-tune the estimate with you to ensure it accurately reflects your setup.
-              </CardDescription>
+              <CardDescription className="text-lg max-w-2xl mx-auto">Using the information you shared, we've calculated an estimated cost range aligned with organisations of similar size and complexity. </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Included Services */}
