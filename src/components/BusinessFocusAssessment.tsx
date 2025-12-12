@@ -10,7 +10,7 @@ const focusOptions = [{
   id: "cost_optimisation" as BusinessFocus,
   title: "Run and keep the lights on",
   description: "Your priority is to run essential operations cost-effectively, paying only what is necessary to keep your platform stable and reliable.",
-  detail: "You want confidence that your investment is right-sized and aligned with industry standards, without overspending on capabilities you do not currently need.",
+  detail: "You want a reliable operating model that covers day-to-day essentials — timely issue handling, predictable support, and the confidence that your core applications stay available without unnecessary cost or complexity.",
   icon: PoundSterling
 }, {
   id: "stability_compliance" as BusinessFocus,
