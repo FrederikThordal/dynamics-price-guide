@@ -22,7 +22,7 @@ const focusOptions = [{
   id: "optimisation_innovation" as BusinessFocus,
   title: "Optimisation and innovation",
   description: "With stability and controlled change in place, the focus moves to using technology more actively to improve performance and support business growth.",
-  detail: "You want an operating model that frees up capacity, supports continuous improvement, and enables new initiatives that drive business growth.",
+  detail: "You want a setup that frees up capacity, supports continuous improvement, and enables new initiatives that drive business growth — using the platform as a foundation for optimisation and innovation, not just day-to-day operations.",
   icon: Rocket
 }];
 export function BusinessFocusAssessment({
