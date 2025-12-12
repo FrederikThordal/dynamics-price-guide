@@ -14,7 +14,7 @@ const focusOptions = [{
   icon: PoundSterling
 }, {
   id: "stability_compliance" as BusinessFocus,
-  title: "Stability, compliance, and operational confidence",
+  title: "Manage change in a controlled and secure way",
   description: "Your priority is a resilient, well-governed operating model that supports the business without disruption.",
   detail: "You want to reduce incidents, strengthen compliance, manage updates effectively, and ensure changes do not interrupt operations.",
   icon: Shield
