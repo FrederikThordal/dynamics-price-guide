@@ -82,7 +82,7 @@ Basic Information<Users className="h-6 w-6 text-primary" />
               <Input id="userCount" type="number" value={userCount ?? ''} onChange={e => handleUserCountChange(e.target.value)} placeholder="Insert the number here" className="text-center text-lg h-12" min="1" />
               
               <div className="space-y-4">
-                <Label className="text-sm text-muted-foreground">Adjust with slider:</Label>
+                <Label className="text-sm text-muted-foreground">or adjust with slider</Label>
                 <Slider value={[userCount ?? 1]} onValueChange={value => setUserCount(value[0])} max={1000} min={1} step={(userCount ?? 1) <= 100 ? 10 : 50} className="w-full" />
                 <div className="flex justify-between text-sm text-muted-foreground">
                   <span>1</span>
