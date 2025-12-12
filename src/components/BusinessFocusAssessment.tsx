@@ -9,7 +9,7 @@ interface BusinessFocusAssessmentProps {
 const focusOptions = [{
   id: "cost_optimisation" as BusinessFocus,
   title: "Run and keep the lights on",
-  description: "Your priority is to run essential operations cost-effectively, paying only what is necessary to keep your platform stable and reliable.",
+  description: "Your current focus is to keep the platform stable and running as intended.",
   detail: "You want a reliable operating model that covers day-to-day essentials — timely issue handling, predictable support, and the confidence that your core applications stay available without unnecessary cost or complexity.",
   icon: PoundSterling
 }, {
