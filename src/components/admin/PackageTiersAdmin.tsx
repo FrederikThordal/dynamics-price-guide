@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { packageTiersRepo } from "@/db/repositories/packageTiers.repo";
+import type { DbPackageTier } from "@/db/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,24 +10,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Plus, Trash2, Edit, DollarSign } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { PackageTier } from "@/types/pricing";
 
 interface PackageTiersAdminProps {
   selectedPackageId: string | null;
 }
 
-interface DbPackageTier {
-  id: string;
-  package_id: string;
-  min_users: number | null;
-  max_users: number | null;
-  step_size: number;
-  price_per_step: number;
-  sort_order: number;
-}
+type PackageTier = DbPackageTier;
 
 export const PackageTiersAdmin = ({ selectedPackageId }: PackageTiersAdminProps) => {
-  const [editingTier, setEditingTier] = useState<DbPackageTier | null>(null);
+  const [editingTier, setEditingTier] = useState<PackageTier | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -35,26 +27,13 @@ export const PackageTiersAdmin = ({ selectedPackageId }: PackageTiersAdminProps)
     queryKey: ['package-tiers', selectedPackageId],
     queryFn: async () => {
       if (!selectedPackageId) return [];
-      const { data, error } = await supabase
-        .from('package_tiers')
-        .select('*')
-        .eq('package_id', selectedPackageId)
-        .order('sort_order');
-      if (error) throw error;
-      return data as DbPackageTier[];
+      return packageTiersRepo.listByPackageId(selectedPackageId);
     },
     enabled: !!selectedPackageId
   });
 
   const createTierMutation = useMutation({
-    mutationFn: async (tier: Omit<DbPackageTier, 'id'>) => {
-      const { data, error } = await supabase
-        .from('package_tiers')
-        .insert([tier])
-        .select();
-      if (error) throw error;
-      return data;
-    },
+    mutationFn: packageTiersRepo.create,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['package-tiers'] });
       queryClient.invalidateQueries({ queryKey: ['packages'] });
@@ -65,15 +44,7 @@ export const PackageTiersAdmin = ({ selectedPackageId }: PackageTiersAdminProps)
   });
 
   const updateTierMutation = useMutation({
-    mutationFn: async (tier: DbPackageTier) => {
-      const { data, error } = await supabase
-        .from('package_tiers')
-        .update(tier)
-        .eq('id', tier.id)
-        .select();
-      if (error) throw error;
-      return data;
-    },
+    mutationFn: packageTiersRepo.update,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['package-tiers'] });
       queryClient.invalidateQueries({ queryKey: ['packages'] });
@@ -84,10 +55,7 @@ export const PackageTiersAdmin = ({ selectedPackageId }: PackageTiersAdminProps)
   });
 
   const deleteTierMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from('package_tiers').delete().eq('id', id);
-      if (error) throw error;
-    },
+    mutationFn: packageTiersRepo.remove,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['package-tiers'] });
       queryClient.invalidateQueries({ queryKey: ['packages'] });

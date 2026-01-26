@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { settingsRepo } from "@/db/repositories/settings.repo";
+import type { DbSettings } from "@/db/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,18 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { supportedCurrencies } from "@/data/seedData";
 
-interface Settings {
-  id: string;
-  currency_code: string;
-  currency_symbol: string;
-  currency_name: string;
-  yearly_discount: number;
-  min_complexity_impact: number;
-  max_complexity_impact: number;
-  company_name: string;
-  pdf_footer: string;
-  logo_url?: string;
-}
+type Settings = DbSettings;
 
 export const SettingsAdmin = () => {
   const { toast } = useToast();
@@ -28,23 +18,13 @@ export const SettingsAdmin = () => {
 
   const { data: settings } = useQuery({
     queryKey: ['settings'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('settings').select('*').limit(1).single();
-      if (error) throw error;
-      return data as Settings;
-    }
+    queryFn: settingsRepo.get
   });
 
   const updateSettingsMutation = useMutation({
     mutationFn: async (newSettings: Partial<Settings>) => {
       if (!settings) return;
-      const { data, error } = await supabase
-        .from('settings')
-        .update(newSettings)
-        .eq('id', settings.id)
-        .select();
-      if (error) throw error;
-      return data;
+      return settingsRepo.update(settings.id, newSettings);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['settings'] });

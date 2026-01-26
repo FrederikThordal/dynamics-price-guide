@@ -1,0 +1,14 @@
+{
+    "IsEncrypted":  false,
+    "Values":  {
+                   "AzureWebJobsStorage":  "UseDevelopmentStorage=true",
+                   "FUNCTIONS_WORKER_RUNTIME":  "node",
+                   "DATABASE_URL":  "postgres://dbadmin:Brae-negAtivist-wOefullest-puKka@lovable-testdb.postgres.database.azure.com:5432/postgres?sslmode=require",
+                   "PGSSLMODE":  "require"
+               },
+  "Host": {
+    "CORS": "http://localhost:5173",
+    "CORSCredentials": false
+  }
+
+}

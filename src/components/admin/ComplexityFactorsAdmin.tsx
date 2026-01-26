@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { complexityFactorsRepo } from "@/db/repositories/complexityFactors.repo";
+import type { DbComplexityFactor } from "@/db/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,14 +11,7 @@ import { Plus, Trash2, Edit } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-interface ComplexityFactor {
-  id: string;
-  name: string;
-  scale: number;
-  weight: number;
-  description: string;
-  labels: string[];
-}
+type ComplexityFactor = DbComplexityFactor;
 
 export const ComplexityFactorsAdmin = () => {
   const [selectedFactor, setSelectedFactor] = useState<ComplexityFactor | null>(null);
@@ -27,25 +21,11 @@ export const ComplexityFactorsAdmin = () => {
 
   const { data: factors = [] } = useQuery({
     queryKey: ['complexity-factors'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('complexity_factors').select('*').order('name');
-      if (error) throw error;
-      return data.map(factor => ({
-        ...factor,
-        labels: Array.isArray(factor.labels) ? factor.labels : JSON.parse(factor.labels as string || '[]')
-      })) as ComplexityFactor[];
-    }
+    queryFn: complexityFactorsRepo.list
   });
 
   const createFactorMutation = useMutation({
-    mutationFn: async (factor: Omit<ComplexityFactor, 'id'> & { id: string }) => {
-      const { data, error } = await supabase
-        .from('complexity_factors')
-        .insert([{ ...factor, labels: JSON.stringify(factor.labels) }])
-        .select();
-      if (error) throw error;
-      return data;
-    },
+    mutationFn: complexityFactorsRepo.create,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['complexity-factors'] });
       setIsDialogOpen(false);
@@ -55,15 +35,7 @@ export const ComplexityFactorsAdmin = () => {
   });
 
   const updateFactorMutation = useMutation({
-    mutationFn: async (factor: ComplexityFactor) => {
-      const { data, error } = await supabase
-        .from('complexity_factors')
-        .update({ ...factor, labels: JSON.stringify(factor.labels) })
-        .eq('id', factor.id)
-        .select();
-      if (error) throw error;
-      return data;
-    },
+    mutationFn: complexityFactorsRepo.update,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['complexity-factors'] });
       setIsDialogOpen(false);
@@ -73,10 +45,7 @@ export const ComplexityFactorsAdmin = () => {
   });
 
   const deleteFactorMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from('complexity_factors').delete().eq('id', id);
-      if (error) throw error;
-    },
+    mutationFn: complexityFactorsRepo.remove,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['complexity-factors'] });
       toast({ title: "Complexity factor deleted successfully" });

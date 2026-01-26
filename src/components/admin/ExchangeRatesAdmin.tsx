@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { exchangeRatesRepo } from "@/db/repositories/exchangeRates.repo";
+import type { DbExchangeRate } from "@/db/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,13 +11,7 @@ import { Plus, Trash2, Edit, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-interface ExchangeRate {
-  id: string;
-  from_currency: string;
-  to_currency: string;
-  rate: number;
-  last_updated: string;
-}
+type ExchangeRate = DbExchangeRate;
 
 export const ExchangeRatesAdmin = () => {
   const [editingRate, setEditingRate] = useState<ExchangeRate | null>(null);
@@ -26,28 +21,12 @@ export const ExchangeRatesAdmin = () => {
 
   const { data: rates = [] } = useQuery({
     queryKey: ['exchange-rates-admin'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('exchange_rates')
-        .select('*')
-        .order('to_currency');
-      if (error) throw error;
-      return data as ExchangeRate[];
-    }
+    queryFn: exchangeRatesRepo.list
   });
 
   const updateRateMutation = useMutation({
     mutationFn: async (rate: { id: string; rate: number }) => {
-      const { data, error } = await supabase
-        .from('exchange_rates')
-        .update({ 
-          rate: rate.rate,
-          last_updated: new Date().toISOString()
-        })
-        .eq('id', rate.id)
-        .select();
-      if (error) throw error;
-      return data;
+      return exchangeRatesRepo.updateRate(rate.id, rate.rate);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['exchange-rates-admin'] });

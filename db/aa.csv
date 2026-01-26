@@ -1,0 +1,13 @@
+package_id,min_users,max_users,step_size,price_per_step,sort_order
+basic,NULL,100,10,250,1
+basic,101,1000,50,1000,2
+basic,1001,10000,100,2500,3
+basic,10001,NULL,10000,150000,4
+enterprise,NULL,100,10,900,1
+enterprise,101,1000,50,3600,2
+enterprise,1001,10000,100,9000,3
+enterprise,10001,NULL,10000,520000,4
+premium,NULL,100,10,500,1
+premium,101,1000,50,2000,2
+premium,1001,10000,100,5000,3
+premium,10001,NULL,10000,300000,4

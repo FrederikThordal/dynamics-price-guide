@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { packagesRepo } from "@/db/repositories/packages.repo";
+import { featuresRepo } from "@/db/repositories/features.repo";
+import type { DbPackage, DbFeature } from "@/db/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,27 +16,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { PackageTiersAdmin } from "./PackageTiersAdmin";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-interface Package {
-  id: string;
-  name: string;
-  recommended: boolean;
-  min_monthly_fee: number;
-  price_per_100: number;
-  price_per_500: number;
-  price_per_10k: number;
-  status: 'active' | 'hidden';
-}
-
-interface Feature {
-  id: string;
-  package_id: string;
-  feature_id: string;
-  name: string;
-  quantity: number;
-  unit: string;
-  period: 'month' | 'year' | 'one-time' | 'none';
-  notes?: string;
-}
+type Package = DbPackage;
+type Feature = DbFeature;
 
 export const PackagesAdmin = () => {
   const [selectedPackage, setSelectedPackage] = useState<Package | null>(null);
@@ -46,33 +29,20 @@ export const PackagesAdmin = () => {
 
   const { data: packages = [] } = useQuery({
     queryKey: ['packages'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('packages').select('*').order('name');
-      if (error) throw error;
-      return data as Package[];
-    }
+    queryFn: packagesRepo.list
   });
 
   const { data: features = [] } = useQuery({
     queryKey: ['features', selectedPackage?.id],
     queryFn: async () => {
       if (!selectedPackage) return [];
-      const { data, error } = await supabase
-        .from('features')
-        .select('*')
-        .eq('package_id', selectedPackage.id);
-      if (error) throw error;
-      return data as Feature[];
+      return featuresRepo.listByPackageId(selectedPackage.id);
     },
     enabled: !!selectedPackage
   });
 
   const createPackageMutation = useMutation({
-    mutationFn: async (pkg: Omit<Package, 'id'> & { id: string }) => {
-      const { data, error } = await supabase.from('packages').insert([pkg]).select();
-      if (error) throw error;
-      return data;
-    },
+    mutationFn: packagesRepo.create,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['packages'] });
       setIsPackageDialogOpen(false);
@@ -81,15 +51,7 @@ export const PackagesAdmin = () => {
   });
 
   const updatePackageMutation = useMutation({
-    mutationFn: async (pkg: Package) => {
-      const { data, error } = await supabase
-        .from('packages')
-        .update(pkg)
-        .eq('id', pkg.id)
-        .select();
-      if (error) throw error;
-      return data;
-    },
+    mutationFn: packagesRepo.update,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['packages'] });
       setIsPackageDialogOpen(false);
@@ -98,10 +60,7 @@ export const PackagesAdmin = () => {
   });
 
   const deletePackageMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from('packages').delete().eq('id', id);
-      if (error) throw error;
-    },
+    mutationFn: packagesRepo.remove,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['packages'] });
       setSelectedPackage(null);
@@ -110,11 +69,7 @@ export const PackagesAdmin = () => {
   });
 
   const createFeatureMutation = useMutation({
-    mutationFn: async (feature: Omit<Feature, 'id'>) => {
-      const { data, error } = await supabase.from('features').insert([feature]).select();
-      if (error) throw error;
-      return data;
-    },
+    mutationFn: featuresRepo.create,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['features'] });
       setIsFeatureDialogOpen(false);
@@ -124,15 +79,7 @@ export const PackagesAdmin = () => {
   });
 
   const updateFeatureMutation = useMutation({
-    mutationFn: async (feature: Feature) => {
-      const { data, error } = await supabase
-        .from('features')
-        .update(feature)
-        .eq('id', feature.id)
-        .select();
-      if (error) throw error;
-      return data;
-    },
+    mutationFn: featuresRepo.update,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['features'] });
       setIsFeatureDialogOpen(false);
@@ -142,10 +89,7 @@ export const PackagesAdmin = () => {
   });
 
   const deleteFeatureMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from('features').delete().eq('id', id);
-      if (error) throw error;
-    },
+    mutationFn: featuresRepo.remove,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['features'] });
       toast({ title: "Feature deleted successfully" });
